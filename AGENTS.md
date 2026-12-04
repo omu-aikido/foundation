@@ -3,9 +3,9 @@
 - `vp install` を使用する
 - コードを変更したら、関連ドキュメントも更新する。ドキュメントは現在の振る舞いを簡潔に伝える。
 - コミット時のフックが `bun fmt` と `vp check --no-fmt --fix` を実行する。全体の検証は `vp run check` で行う。自動修正を含め、最終差分を確認する。
-- ブランチ運用・検証コマンドの詳細は [docs/development.md](docs/development.md) を参照する。
-- 通常の変更は作業ブランチから `dev` をbaseとするGitHub PRで統合する。リリース時は、決定したタイミングで `dev` から `main` へのPRを作る。
-- デプロイはGitHub Releaseの公開で始まる。**明示的なリリース許可なしに、エージェントは `main` をマージまたはpushせず、Releaseも公開しない。**
+- 開発・ブランチ運用・構成方針のドキュメントはLinear（omu-aikidoチームの文書 `Foundation`）にある。
+- 変更は作業ブランチから `main` をbaseとするGitHub PRで統合する。エージェントはPRの作成までを行い、マージは人が行う。
+- デプロイはGitHub Releaseの公開で始まる。**エージェントは `main` をマージまたはpushせず、Releaseも公開しない。**
 
 # 知識の置き場所
 
