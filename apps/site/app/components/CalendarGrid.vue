@@ -19,6 +19,8 @@
     refresh,
   } = await useFetch<CalendarEvent[]>("/__calendar", {
     key: `calendar-grid:${props.year}-${props.month}`,
+    // Rendered only on the client (see monthly.vue), so the range is never frozen at build time.
+    server: false,
     query: {
       start: formatLocalDate(start),
       end: formatLocalDate(end),
@@ -72,6 +74,7 @@
 
   const alert = css({ mb: "3", color: "fg.error" });
   const retry = [button(), css({ mt: "2" })];
+  const loading = css({ mb: "3", color: "fg.muted" });
   const frame = css({ overflow: "hidden" });
   const heading = css({
     textStyle: "h2",
@@ -150,6 +153,7 @@
       {{ pending ? "再読み込み中..." : "予定を再読み込み" }}
     </button>
   </div>
+  <p v-if="!events && !error" :class="loading" role="status">稽古予定を読み込み中...</p>
   <div :class="frame">
     <h2 :class="heading">
       <NuxtLink v-if="prevHref" :to="prevHref" :class="monthLink" aria-label="前の月"

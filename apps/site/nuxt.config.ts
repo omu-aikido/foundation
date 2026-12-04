@@ -9,7 +9,7 @@ import type { NuxtConfig } from "nuxt/schema";
 // Use Nuxt's own Vite plugin type; this app's `vite` can resolve to another peer-context copy.
 type NuxtVitePlugin = NonNullable<NonNullable<NuxtConfig["vite"]>["plugins"]>[number];
 
-// Keep stable content cached as assets; calendar pages render at request time.
+// Everything is prerendered as assets; the calendar pages load their events from /__calendar on the client.
 const prerenderRoutes = [
   "/",
   "/about",
@@ -19,6 +19,8 @@ const prerenderRoutes = [
   "/apps",
   "/apps/lotAikido",
   "/apps/randoriTimer",
+  "/calendar",
+  "/calendar/monthly",
   "/contact",
   "/faq",
   "/privacy-policy",
