@@ -14,22 +14,22 @@
     "typecheck": "bun check -p tsconfig.json && bun check -p test/tsconfig.json"
   },
   "dependencies": {
-    "@clerk/backend": "3.26.6",
-    "@clerk/hono": "0.1.97",
-    "@hono/arktype-validator": "2.0.1",
+    "@clerk/backend": "3.36.0",
+    "@clerk/hono": "1.0.0",
+    "@hono/arktype-validator": "2.0.2",
     "@libsql/client": "0.18.0",
-    "arktype": "2.2.9",
+    "arktype": "3.0.2",
     "drizzle-orm": "1.0.0-rc.5",
-    "hono": "4.13.16",
+    "hono": "4.13.23",
     "record-domain": "workspace:*",
-    "svix": "2.9.1"
+    "svix": "2.11.2"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261104.1",
-    "@types/bun": "1.4.4",
-    "@types/node": "26.6.6",
-    "cf": "1.0.0-beta.27",
+    "@cloudflare/workers-types": "5.20261202.1",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.11",
+    "cf": "1.0.0-rc.7",
     "drizzle-kit": "1.0.0-rc.5",
-    "wrangler": "4.157.0"
+    "wrangler": "4.171.0"
   }
 }
