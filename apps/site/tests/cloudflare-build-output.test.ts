@@ -31,6 +31,8 @@ async function createBuildDirectories() {
   await mkdir(join(buildDir, "dist/client"), { recursive: true });
   await writeFile(join(serverDir, "index.mjs"), "export default {};\n");
   await writeFile(join(publicDir, "index.html"), "<!doctype html>\n");
+  await mkdir(join(publicDir, "404"), { recursive: true });
+  await writeFile(join(publicDir, "404/index.html"), "<!doctype html><title>404</title>\n");
   return { rootDir, buildDir, serverDir, publicDir };
 }
 
@@ -75,6 +77,13 @@ describe("Cloudflare Build Output", () => {
     expect(await readFile(join(outputDir, "workers/default/assets/index.html"), "utf8")).toContain(
       "<!doctype html>",
     );
+    expect(await readFile(join(outputDir, "workers/default/assets/404.html"), "utf8")).toContain(
+      "<title>404</title>",
+    );
+    expect(workerConfig.assets).toMatchObject({
+      notFoundHandling: "404-page",
+      runWorkerFirst: ["/api/*", "/__calendar", "/sitemap.xml"],
+    });
     expect(await readFile(join(directories.publicDir, "licenses.txt"), "utf8")).toBe(license);
     expect(await readFile(join(outputDir, "workers/default/assets/licenses.txt"), "utf8")).toBe(
       license,

@@ -13,6 +13,8 @@
     refresh,
   } = await useFetch<CalendarEvent[]>("/__calendar", {
     key: "calendar-list",
+    // The page is prerendered, so "today" and the events must come from the client.
+    server: false,
     query: {
       start: formatLocalDate(startDate),
       end: formatLocalDate(endDate),
@@ -37,6 +39,7 @@
 
   const alert = css({ mb: "3", color: "fg.error" });
   const retry = [button(), css({ mt: "2" })];
+  const loading = css({ color: "fg.muted" });
   const empty = css({ display: "inline-flex", gap: "2", color: "fg.muted" });
   const emptyIcon = css({ w: "6", h: "6" });
   const metaIcon = css({ w: "4", h: "4" });
@@ -71,7 +74,8 @@
       {{ pending ? "再読み込み中..." : "予定を再読み込み" }}
     </button>
   </div>
-  <div v-else-if="!events?.length" :class="empty">
+  <p v-else-if="!events" :class="loading" role="status">稽古予定を読み込み中...</p>
+  <div v-else-if="!events.length" :class="empty">
     <IconRiCalendarView :class="emptyIcon" aria-hidden="true" />
     <p>今後3週間の稽古予定はありません</p>
   </div>
