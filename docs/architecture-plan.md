@@ -16,7 +16,7 @@
 - `packages/lot-aikido`: 抽選機能のUI・composable・技データ
 - `packages/randori-timer`: 乱取りタイマーのUI・composable・音声処理
 - `packages/vite-plugin-third-party-licenses`: third-party license一覧を出力するVite plugin
-- `scripts/platform`: Recordの開発・環境・release-note補助
+- `scripts/platform`: Recordの開発・build補助
 - `scripts/site`: Siteの開発補助
 
 依存関係はrootの1つのBun workspaceで管理する。root共通コマンドのtask定義とVite+のlint・formatなどtoolchain設定はroot `vite.config.ts` に置く。app側のVite設定には各app固有のbuild/dev-server設定のみを置き、アプリ固有の依存とscriptは各アプリの `package.json` に置く。

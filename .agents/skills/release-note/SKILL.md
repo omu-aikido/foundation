@@ -86,7 +86,6 @@ disable-model-invocation: true
 
 ```bash
 bun test --isolate apps/platform/client/test/lib/releases.test.ts
-bun run scripts/platform/check-release-note.ts
 ```
 
-`RELEASE_NOTE_DATE` は過去の日付の検証専用で、日付の不一致を隠すために使わない。失敗したら原因を直して再実行し、直せない場合は実行したコマンドと失敗理由を報告する。
+失敗したら原因を直して再実行し、直せない場合は実行したコマンドと失敗理由を報告する。
