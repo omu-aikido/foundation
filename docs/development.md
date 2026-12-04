@@ -31,6 +31,8 @@ Workers Buildsの設定仕様は[Build image](https://developers.cloudflare.com/
 
 開発・検証のコマンドはroot `vite.config.ts` の `run.tasks` と root `package.json` の `scripts` にあり、`vp run <task>` で実行します。`dev:site` と `dev:platform` は、必要な `.env` がない場合だけ暗号化ファイルから復号し、既存の平文ファイルを保護して起動します。build・test・typecheckはローカル検証で、deployやCloudflareリソース変更は行いません。
 
+`.vue` を含むworkspaceの型検査は、`tsrs` に `vize` のcontent mapperを渡して行います。`contentMappers` は `tsconfig.vue.json` だけに置きます。`tsconfig.json` に置くと、type-awareなlintが `--runExternalCode` なしで読み込み、tsconfigエラーになるためです。
+
 Siteのページタイトルと説明文はVueページの `definePageMeta`、生成コンテンツのページは `apps/site/content/pages/` のfrontmatterで管理します。
 
 SiteのWorker previewはSite build後に `cd apps/site && bun run preview` で起動します。Build/previewの詳細は[アーキテクチャ方針](architecture-plan.md)を参照してください。

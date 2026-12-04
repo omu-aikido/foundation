@@ -11,7 +11,7 @@
     "postinstall": "bun run generate-content && nuxt prepare && panda codegen",
     "preview": "wrangler dev --experimental-new-config --local --ip 127.0.0.1 --assets .output/public",
     "test": "bun test",
-    "typecheck": "nuxt typecheck && bun check -p tests/tsconfig.json"
+    "typecheck": "tsrs --runExternalCode --noEmit -p tsconfig.vue.json && bun check -p tests/tsconfig.json"
   },
   "dependencies": {
     "@nuxt/fonts": "1.2.2",
@@ -37,12 +37,13 @@
     "@types/node": "26.6.11",
     "cf": "1.0.0-rc.7",
     "rolldown": "1.4.0",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plugin-third-party-licenses": "workspace:*",
     "vite-plugin-vue-devtools": "8.2.1",
+    "vize": "0.839.0",
     "vue-router": "5.6.1",
-    "vue-tsc": "3.3.14",
     "wrangler": "4.171.0"
   }
 }

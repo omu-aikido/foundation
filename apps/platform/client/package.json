@@ -7,7 +7,7 @@
     "build": "vp build --configLoader runner",
     "dev": "vp dev --configLoader runner",
     "preview": "vp preview --configLoader runner",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p test/tsconfig.json"
+    "typecheck": "tsrs --runExternalCode --noEmit -p tsconfig.vue.json && tsrs --runExternalCode --noEmit -p test/tsconfig.vue.json"
   },
   "dependencies": {
     "@clerk/vue": "2.5.32",
@@ -29,11 +29,12 @@
     "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.1.1",
     "@vue/tsconfig": "0.9.1",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plugin-third-party-licenses": "workspace:*",
     "vite-plugin-vue-devtools": "8.2.1",
     "vite-plus": "catalog:",
-    "vue-tsc": "3.3.14"
+    "vize": "0.839.0"
   }
 }
