@@ -119,9 +119,9 @@
         <div class="space-y-3">
           <p class="text">{{ progressComment }}</p>
           <p>
-            目標の<span class="font-bold">{{ translateGrade(targetGrade) }}</span
-            >への{{ promotionType }}まで
-            <span class="font-bold">{{ requiredCount }}日分</span>の稽古が必要です。
+            目標の<span class="font-bold">{{ translateGrade(targetGrade) }}</span>への{{
+              promotionType
+            }}まで <span class="font-bold">{{ requiredCount }}日分</span>の稽古が必要です。
           </p>
           <p class="mt-2">
             現在、<span class="text-green-500 font-medium"
