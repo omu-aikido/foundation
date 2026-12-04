@@ -27,6 +27,7 @@ const prerenderRoutes = [
   "/sitemap-index.xml",
   "/support",
   "/terms-of-service",
+  "/404.html",
 ];
 
 export default defineNuxtConfig({
