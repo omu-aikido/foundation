@@ -9,7 +9,7 @@
 
 ## Workers Builds
 
-Workers Buildsでは以下を設定します。Build variablesは `SKIP_DEPENDENCY_INSTALL=1`、`BUN_VERSION`・`NODE_VERSION` をルートの `package.json` と同じ値とし、自動依存導入を止めてbuildコマンド内でルートのロックファイルから対象アプリの依存だけを導入します。Cloudflareのビルド環境ではVite+のグローバル導入を前提にせず `bun install` を使います。
+Workers Buildsでは以下を設定します。Build variablesでBun・Node.jsのバージョンを指定しないため、ビルドはビルドイメージ既定のバージョンで動き、ルートの `package.json` と一致するとは限りません。buildコマンドはルートのロックファイルから対象アプリの依存だけを導入します。Cloudflareのビルド環境ではVite+のグローバル導入を前提にせず `bun install` を使います。現在の設定は `cf builds workers get <script tag>` で確認できます。
 
 | 設定           | Site                                                                                     | Platform                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
