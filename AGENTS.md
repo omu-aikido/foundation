@@ -5,7 +5,7 @@
 - コミット時のフックが `bun fmt` と `vp check --no-fmt --fix` を実行する。全体の検証は `vp run check` で行う。自動修正を含め、最終差分を確認する。
 - ブランチ運用・検証コマンドの詳細は [docs/development.md](docs/development.md) を参照する。
 - 通常の変更は作業ブランチから `dev` をbaseとするGitHub PRで統合する。リリース時は、決定したタイミングで `dev` から `main` へのPRを作る。
-- **明示的なリリース許可なしに、エージェントは `main` をマージまたはpushしない。** `main` へのマージは直ちにデプロイを開始する。
+- デプロイはGitHub Releaseの公開で始まる。**明示的なリリース許可なしに、エージェントは `main` をマージまたはpushせず、Releaseも公開しない。**
 
 # 知識の置き場所
 

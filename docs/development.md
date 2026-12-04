@@ -21,11 +21,9 @@ PlatformのbuildはClient、Serverの順に実行します。ClientのVite設定
 
 Workers Buildsの設定仕様は[Build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)と[Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)を参照してください。
 
-ビルドはpushではなくDeploy Hookで起動します。`.github/workflows/deploy.yml` が `main` へのpushごとに差分から対象Workerを選び、そのHookを呼びます。手動で実行すると、両方のWorkerをビルドします。CloudflareではWorkerごとに `main` ブランチのDeploy Hookを作り、URLをGitHubの `deploy` environment（`main` ブランチのみ）のsecretに登録します。Git連携はHookに必要なので切らず、各Workerの自動ビルド（ビルド設定の `auto_build_enabled`）だけを無効にします。build watch pathsはpushビルド専用なので使いません。
+ビルドはpushではなくDeploy Hookで起動します。`.github/workflows/deploy.yml` がGitHub Releaseの公開ごとに両方のWorkerのHookを呼びます。プレリリースではデプロイしません。HookはタグではなくWorkerに設定したブランチ（`main`）のHEADをビルドするため、ReleaseのタグがHEADを指していないとworkflowは失敗します。手動で実行すると、確認なしに両方のWorkerをビルドします。CloudflareではWorkerごとに `main` ブランチのDeploy Hookを作り、URLをGitHubの `deploy` environmentのsecretに登録します。environmentのデプロイ対象は `main` ブランチと `v*` タグに限ります。Git連携はHookに必要なので切らず、各Workerの自動ビルド（ビルド設定の `auto_build_enabled`）だけを無効にします。build watch pathsはpushビルド専用なので使いません。
 
 `omu-aikido.com` ゾーンのWAFは、URLに `s3`（大文字小文字を問わない）を含むリクエストを403にします。このためSiteとPlatformのクライアントは、ビルド資産のハッシュを `s` を含まないhexで出力します。`@nuxt/fonts` のフォントのファイル名はbase64urlのハッシュで変えられないため、名前に `s3` を含むフォントはWAFのルールを見直すまで配信されません。
-
-依存の更新は各アプリの `package.json` のexactなバージョンの変化で検知するため、ルートの `bun.lock` の変更だけではビルドしません。推移的依存だけが変わった場合は、次にそのアプリが変更されたときに反映されます。
 
 ## 開発と検証
 
@@ -40,8 +38,9 @@ SiteのWorker previewはSite build後に `cd apps/site && bun run preview` で�
 ## GitHub PR とリリース
 
 - 通常の作業ブランチから `dev` をbaseとするPRを作成します。`ci.yml` が `dev` / `main` 宛てPRを検証します。
-- `dev` が変更を統合するブランチです。`main` へ直接通常変更を取り込まず、リリース時に `dev` から `main` へのPRを作成します。
-- リリース時期は別途決定します。`main` へのマージは直ちにデプロイを開始するため、明示的なリリース許可を得るまでエージェントは `main` をマージまたはpushしてはいけません。
+- `dev` が変更を統合するブランチです。`main` へ直接通常変更を取り込まず、リリースの準備として `dev` から `main` へのPRを作成します。`main` へのマージだけではデプロイされません。
+- リリースは、`main` のHEADに `v*` タグを付けたGitHub ReleaseをWebか `gh release create` で公開して行います。例: `gh release create v2026.12.05 --target main --title "<見出し>" --notes-file <本文>`。Actionsからは作りません（`GITHUB_TOKEN` で作ったReleaseはworkflowを起動しないため）。
+- 明示的なリリース許可を得るまで、エージェントは `main` をマージまたはpushせず、Releaseも公開してはいけません。
 - CIのbuild/testはローカル検証であり、deployを実行しません。
 
 ## 作業ディレクトリ
