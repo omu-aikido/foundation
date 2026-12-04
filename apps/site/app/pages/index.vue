@@ -10,7 +10,30 @@
     navigation: { order: 0 },
   });
 
-  const hero = [stack({ gap: "4" }), css({ position: "relative", pt: "12" })];
+  const hero = [
+    stack({ gap: "4" }),
+    css({
+      position: "relative",
+      pt: "12",
+      _before: {
+        content: '""',
+        position: "absolute",
+        insetInline: "0",
+        top: "0",
+        h: "[1px]",
+        backgroundGradient: "heroLine",
+      },
+    }),
+  ];
+  const heroAccent = css({
+    position: "absolute",
+    top: "[-30%]",
+    w: "[min(500px, 70vw)]",
+    aspectRatio: "[1]",
+    borderRadius: "full",
+    backgroundGradient: "heroGlow",
+    pointerEvents: "none",
+  });
   const title = css({ textStyle: "h1" });
   const titleBreak = css({ sm: { display: "none" } });
   const lead = css({ maxW: "2/3", lineHeight: "relaxed", color: "fg.base" });
@@ -22,7 +45,7 @@
 </script>
 
 <template>
-  <section id="hero-section" :class="hero">
+  <section :class="hero">
     <h1 :class="title">大阪公立大学<br :class="titleBreak" />合氣道部</h1>
     <p :class="lead">
       大阪公立大学合氣道部は、大阪公立大学（ハム大）の森之宮・中百舌鳥・杉本キャンパスで活動する、体育会所属の合気道団体です。
@@ -31,7 +54,7 @@
       <NuxtLink to="/about" :class="action">活動について→</NuxtLink>
       <NuxtLink to="/faq" :class="secondary">よくある質問→</NuxtLink>
     </div>
-    <div class="hero-accent" aria-hidden="true" />
+    <div :class="heroAccent" aria-hidden="true" />
   </section>
   <section :class="slideshow"><HomeSlideshow /></section>
   <section>
@@ -39,22 +62,3 @@
     <SiteGuide />
   </section>
 </template>
-
-<style scoped>
-  #hero-section::before {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    content: "";
-    background: linear-gradient(90deg, transparent, rgb(37 99 235 / 30%), transparent);
-  }
-  .hero-accent {
-    position: absolute;
-    top: -30%;
-    width: min(500px, 70vw);
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 50%, rgb(37 99 235 / 8%), transparent 70%);
-    pointer-events: none;
-  }
-</style>

@@ -22,6 +22,8 @@ const amber400 = "oklch(82.8% 0.189 84.429)";
 const amber700 = "oklch(55.5% 0.163 48.998)";
 const blue400 = "oklch(70.7% 0.165 254.624)";
 const blue700 = "oklch(48.8% 0.243 264.376)";
+// ホームの光。wind3 の blue-600。oklch の blue-600 は色相が違う。
+const blue600Rgb = "rgb(37 99 235)";
 const emerald300 = "oklch(84.5% 0.143 164.978)";
 const emerald700 = "oklch(50.8% 0.118 165.612)";
 const orange300 = "oklch(83.7% 0.128 66.29)";
@@ -395,10 +397,18 @@ export const preset = definePreset({
             value:
               "linear-gradient(to top, {colors.overlay.scrim}, transparent, {colors.overlay.veil})",
           },
+          // ホーム冒頭の上端の線と、左上の光。
+          heroLine: {
+            value: "linear-gradient(90deg, transparent, {colors.glow.line}, transparent)",
+          },
+          heroGlow: {
+            value: "radial-gradient(circle at 30% 50%, {colors.glow.spot}, transparent 70%)",
+          },
         },
         animations: {
           // animate-spin。1s linear infinite。
           spin: { value: "spin 1s linear infinite" },
+          riseIn: { value: "riseIn 0.4s ease both" },
         },
       },
       semanticTokens: {
@@ -460,6 +470,10 @@ export const preset = definePreset({
             sunday: semanticColor(red700, red400),
             saturday: semanticColor(blue700, blue400),
           },
+          glow: {
+            line: sameColor(`color-mix(in srgb, ${blue600Rgb} 30%, transparent)`),
+            spot: sameColor(`color-mix(in srgb, ${blue600Rgb} 8%, transparent)`),
+          },
           // 写真の上に載せる色。zinc の fg に寄せると、ダークで白黒が反転する。
           overlay: {
             fg: sameColor(white),
@@ -480,6 +494,9 @@ export const preset = definePreset({
         spin: {
           from: { transform: "rotate(0deg)" },
           to: { transform: "rotate(360deg)" },
+        },
+        riseIn: {
+          from: { opacity: "0", transform: "translateY(12px)" },
         },
       },
     },
