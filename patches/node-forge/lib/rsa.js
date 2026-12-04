@@ -1237,17 +1237,19 @@ pki.setRsaPublicKey = pki.rsa.setPublicKey = function (n, e) {
           // see PKCS1-v1-5DigestAlgorithms in RFC 8017
           // FIXME: add support to validator for strict value choices
           var oid = asn1.derToOid(capture.algorithmIdentifier);
-          if (!(
-            oid === forge.oids.md2 ||
-            oid === forge.oids.md5 ||
-            oid === forge.oids.sha1 ||
-            oid === forge.oids.sha224 ||
-            oid === forge.oids.sha256 ||
-            oid === forge.oids.sha384 ||
-            oid === forge.oids.sha512 ||
-            oid === forge.oids["sha512-224"] ||
-            oid === forge.oids["sha512-256"]
-          )) {
+          if (
+            !(
+              oid === forge.oids.md2 ||
+              oid === forge.oids.md5 ||
+              oid === forge.oids.sha1 ||
+              oid === forge.oids.sha224 ||
+              oid === forge.oids.sha256 ||
+              oid === forge.oids.sha384 ||
+              oid === forge.oids.sha512 ||
+              oid === forge.oids["sha512-224"] ||
+              oid === forge.oids["sha512-256"]
+            )
+          ) {
             var error = new Error("Unknown RSASSA-PKCS1-v1_5 DigestAlgorithm identifier.");
             error.oid = oid;
             throw error;

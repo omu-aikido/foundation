@@ -106,7 +106,9 @@
     <dl :class="spaced">
       <div v-for="item in schedule" :key="item[0]">
         <dt :class="day">{{ item[0] }}</dt>
-        <dd :class="place">{{ item[1] }}<br /><span :class="time">{{ item[2] }}</span></dd>
+        <dd :class="place">
+          {{ item[1] }}<br /><span :class="time">{{ item[2] }}</span>
+        </dd>
       </div>
     </dl>
     <p>詳しい予定は<NuxtLink to="/calendar">予定表</NuxtLink>をご確認ください。</p>
