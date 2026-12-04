@@ -7,13 +7,15 @@
     "./components/*.vue": "./src/components/*.vue"
   },
   "scripts": {
-    "typecheck": "bun check -p tsconfig.json && bun check -p test/tsconfig.json"
+    "typecheck": "tsrs --runExternalCode --noEmit -p tsconfig.vue.json && tsrs --runExternalCode --noEmit -p test/tsconfig.vue.json"
   },
   "dependencies": {
-    "vue": "3.5.44"
+    "vue": "3.5.47"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
-    "unplugin-icons": "24.0.0"
+    "@types/bun": "1.4.5",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "unplugin-icons": "24.0.0",
+    "vize": "0.839.0"
   }
 }

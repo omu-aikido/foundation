@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "contentMappers": [
+    {
+      "package": "vize",
+      "extensions": [".vue"]
+    }
+  ]
+}

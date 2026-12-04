@@ -16,10 +16,10 @@
     "format:check": "bun fmt --check"
   },
   "devDependencies": {
-    "@types/bun": "1.4.4",
-    "cf": "1.0.0-beta.27",
-    "knip": "6.44.1",
-    "typescript": "6.0.3",
+    "@types/bun": "1.4.5",
+    "cf": "1.0.0-rc.7",
+    "knip": "6.51.1",
+    "typescript": "7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -33,10 +33,10 @@
   "engines": {
     "node": "26.12.1"
   },
-  "packageManager": "bun@1.4.4",
+  "packageManager": "bun@1.4.5",
   "catalog": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
-    "vite-plus": "1.5.1"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
+    "vite-plus": "1.9.0"
   },
   "patchedDependencies": {}
 }

@@ -50,6 +50,7 @@
     px: "4",
     py: "5",
     sm: { gridTemplateColumns: "1fr 2fr" },
+    _motionSafe: { animation: "riseIn" },
   });
   const title = css({ textStyle: "h3" });
   const details = css({ display: "flex", flexDirection: "column" });
@@ -78,7 +79,6 @@
     <article
       v-for="(event, index) in events"
       :key="event.id"
-      class="stagger-item"
       :class="[article, eventColor[titleClass(event.title)]]"
       :style="{ animationDelay: `${index * 60}ms` }"
     >
@@ -101,20 +101,3 @@
     </article>
   </div>
 </template>
-
-<style scoped>
-  .stagger-item {
-    animation: fade-slide 0.4s ease both;
-  }
-  @keyframes fade-slide {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .stagger-item {
-      animation: none;
-    }
-  }
-</style>

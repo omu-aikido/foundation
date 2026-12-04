@@ -35,7 +35,7 @@ async function createBuildDirectories() {
 }
 
 describe("Cloudflare Build Output", () => {
-  it("writes a Build Output v0 worker bundle and static assets from the Nitro output", async () => {
+  it("writes a Build Output v1 worker bundle and static assets from the Nitro output", async () => {
     const directories = await createBuildDirectories();
     const license = "Third-party dependency licenses\n\nfixture-dependency\n";
     await writeFile(join(directories.buildDir, "dist/client/licenses.txt"), license);
@@ -47,7 +47,7 @@ describe("Cloudflare Build Output", () => {
       assetHeaders,
     });
 
-    const outputDir = join(directories.rootDir, ".cloudflare/output/v0");
+    const outputDir = join(directories.rootDir, ".cloudflare/output/v1");
     const assetHeaderFile = await readFile(
       join(outputDir, "workers/default/assets/_headers"),
       "utf8",
@@ -92,7 +92,7 @@ describe("Cloudflare Build Output", () => {
     });
 
     expect(
-      readFile(join(directories.rootDir, ".cloudflare/output/v0/config.json"), "utf8"),
+      readFile(join(directories.rootDir, ".cloudflare/output/v1/config.json"), "utf8"),
     ).rejects.toThrow();
   });
 
@@ -120,7 +120,7 @@ describe("Cloudflare Build Output", () => {
 describe("client license report", () => {
   it("rejects a cloudflare build without a report and keeps the previous output", async () => {
     const directories = await createBuildDirectories();
-    const outputDir = join(directories.rootDir, ".cloudflare/output/v0");
+    const outputDir = join(directories.rootDir, ".cloudflare/output/v1");
     await mkdir(outputDir, { recursive: true });
     await writeFile(join(outputDir, "config.json"), "kept\n");
 

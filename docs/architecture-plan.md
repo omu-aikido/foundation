@@ -16,10 +16,10 @@
 - `packages/lot-aikido`: 抽選機能のUI・composable・技データ
 - `packages/randori-timer`: 乱取りタイマーのUI・composable・音声処理
 - `packages/vite-plugin-third-party-licenses`: third-party license一覧を出力するVite plugin
-- `scripts/platform`: Recordの開発・環境・release-note補助
+- `scripts/platform`: Recordの開発・build補助
 - `scripts/site`: Siteの開発補助
 
-依存関係はrootの1つのBun workspaceで管理し、`packages/*`、Site、Platform（Client、Server）をworkspaceに含める。ロックファイルはrootの `bun.lock` だけを置き、各 `package.json` には依存をexactなバージョンで書く。アプリは共有パッケージを `workspace:*` で参照する。導入手順とWorkers Buildsの設定は[開発ドキュメント](development.md)を正本とする。root共通コマンドのtask定義とVite+のlint・formatなどtoolchain設定はroot `vite.config.ts`を正本とする。app側のVite設定には各app固有のbuild/dev-server設定のみを置き、アプリ固有の依存とscriptは各アプリの `package.json` に置く。Bunのバージョンはrootの `package.json` の `packageManager` に定義する。
+依存関係はrootの1つのBun workspaceで管理する。root共通コマンドのtask定義とVite+のlint・formatなどtoolchain設定はroot `vite.config.ts` に置く。app側のVite設定には各app固有のbuild/dev-server設定のみを置き、アプリ固有の依存とscriptは各アプリの `package.json` に置く。
 
 ## Site styles
 
@@ -31,19 +31,13 @@ SiteはNuxtのSSRを基本とする。安定した公開ページとツールは
 
 ## Site security contract
 
-- お問い合わせAPIは `Content-Length` を信用せずrequest bodyをstreamで読み、累計16 KiBを超えた時点で読み込みを中断して413を返す。
-- 予定表の固定ICS feed取得はfetchとbody readの両方を含めて5秒で打ち切り、bodyは最大1 MiBまで受け付ける。
-- CSPの `script-src` は `unsafe-eval` を許可しない。Nuxt prerender/hydration用inline scriptを維持するため `unsafe-inline` は許可する。
-
-この節をSiteのセキュリティ動作の正本とし、変更時は実装とテストを合わせて更新する。
+お問い合わせAPIのbody上限、予定表ICS feedの時間・サイズ上限、CSPは `apps/site/tests/contact-api.test.ts`、`calendar.test.ts`、`security-headers.test.ts` が仕様である。
 
 ## Cloudflare build
 
-SiteはNuxtのNitro `cloudflare_module` presetを使い、route renderingはNuxt SSRを基本とする。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v0 (`apps/site/.cloudflare/output/v0`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
+SiteはNuxtのNitro `cloudflare_module` presetを使い、route renderingはNuxt SSRを基本とする。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v1 (`apps/site/.cloudflare/output/v1`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
 
 この橋渡しはSiteの `package.json` で指定する `cf` バージョンに要求されるBuild Outputに合わせたもので、Site testsは生成物の配置と設定を検査し、`cf deploy --prebuilt --dry-run` がreaderとの互換性を検証する。Local Worker previewはWranglerの `--experimental-new-config` で同じ `cloudflare.config.ts` を読み、Nitro出力と `.output/public` を使う。Cloudflare CLI・Nitro更新時はこの契約を再確認する。
-
-Siteのbuildは `vp run build:site`（root `vite.config.ts` のtask）から `apps/site` の `cf-build` scriptを実行し、コンテンツ生成と `nuxt build` の後に `cf deploy --prebuilt --dry-run` で生成物を検証します。Platformの `vp run build:platform` はClientの `vp build` とServerの `cf build` を実行します。これらはローカルbuildでありdeployやCloudflareリソース変更を行いません。Site previewはbuild後に `cd apps/site && bun run preview` で起動し、Wranglerの `--local` でremote bindingsを無効にします。
 
 ## 設定と運用境界
 
