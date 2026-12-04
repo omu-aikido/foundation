@@ -43,6 +43,21 @@ SiteのWorker previewはSite build後に `cd apps/site && bun run preview` で�
 - 明示的なリリース許可を得るまで、エージェントは `main` をマージまたはpushせず、Releaseも公開してはいけません。
 - CIのbuild/testはローカル検証であり、deployを実行しません。
 
+### リリースノート
+
+Platformの `/releases` は、ビルド時にGitHub Releases APIから公開済みのReleaseを取得して表示します。Releaseのタイトルが見出し、公開日（日本時間）が日付になります。本文のうち最初の見出しより前にある箇条書き（`- `）だけを利用者向けの変更として載せ、見出しより後（自動生成のPR一覧など）は載せません。箇条書きがないReleaseとプレリリースは載せません。取得は認証なしで行い、失敗するとビルドも失敗します。その場合はDeploy workflowを手動で再実行します。GitHub Releaseに移す前のノートは `apps/platform/client/src/lib/legacyReleases.ts` に固定しています。
+
+本文の例:
+
+```markdown
+- サインアップで、パスワードをもう一度入力しなくても次へ進めるようになりました。
+- 管理メニューで、今開いているページが分かるようにしました。
+
+## What's Changed
+
+（自動生成のPR一覧）
+```
+
 ## 作業ディレクトリ
 
 通常のGit worktreeを使ってください。Nitroが `.git` を除外するため、`.git` 内に置いたworktreeではauto-importsの解決が崩れ、buildできないことがあります。h5iの既定boxはこの構成と互換性がなく、buildには使えません。
