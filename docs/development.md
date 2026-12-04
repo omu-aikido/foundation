@@ -45,7 +45,7 @@ SiteのWorker previewはSite build後に `cd apps/site && bun run preview` で�
 
 ### リリースノート
 
-Platformの `/releases` は、ビルド時にGitHub Releases APIから公開済みのReleaseを取得して表示します。Releaseのタイトルが見出し、公開日（日本時間）が日付になります。本文のうち最初の見出しより前にある箇条書き（`- `）だけを利用者向けの変更として載せ、見出しより後（自動生成のPR一覧など）は載せません。箇条書きがないReleaseとプレリリースは載せません。取得は認証なしで行い、失敗するとビルドも失敗します。その場合や、公開後に本文を直した場合は、Deploy workflowを手動で実行します。GitHub Releaseに移す前のノートは `apps/platform/client/src/lib/legacyReleases.ts` に固定しています。
+Platformの `/releases` は、ビルド時にGitHub Releases APIから公開済みのReleaseを取得して表示します。Releaseのタイトルが見出し、公開日（日本時間）が日付になります。本文のうち最初の見出しより前にある箇条書き（`- `）だけを利用者向けの変更として載せ、見出しより後（自動生成のPR一覧など）は載せません。箇条書きがないReleaseとプレリリースは載せません。取得は認証なしで行い（環境変数 `GITHUB_TOKEN` があればそれを使い、CIでは渡しています）、失敗するとビルドも失敗します。その場合や、公開後に本文を直した場合は、Deploy workflowを手動で実行します。GitHub Releaseに移す前のノートは `apps/platform/client/src/lib/legacyReleases.ts` に固定しています。
 
 本文の例:
 

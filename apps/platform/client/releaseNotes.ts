@@ -76,10 +76,16 @@ function toJstDate(timestamp: string): string {
 }
 
 async function fetchGitHubReleases(): Promise<GitHubRelease[]> {
+  const token = process.env.GITHUB_TOKEN;
   const releases: GitHubRelease[] = [];
   for (let page = 1; ; page++) {
     const response = await fetch(`${releasesUrl}?per_page=${pageSize}&page=${page}`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "release-notes-build" },
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": "release-notes-build",
+        // 共有 IP からの認証なしの取得は上限に当たりやすい。token があるとき（Actions）だけ使う。
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
     });
     if (!response.ok) {
       throw new Error(`GitHub Releases API returned ${response.status}: ${await response.text()}`);
