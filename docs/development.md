@@ -21,7 +21,7 @@ PlatformのbuildはClient、Serverの順に実行します。ClientのVite設定
 
 Workers Buildsの設定仕様は[Build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/)と[Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)を参照してください。
 
-ビルドはpushではなくDeploy Hookで起動します。`.github/workflows/deploy.yml` がGitHub Releaseの公開ごとに両方のWorkerのHookを呼びます。プレリリースではデプロイしません。HookはタグではなくWorkerに設定したブランチ（`main`）のHEADをビルドするため、ReleaseのタグがHEADを指していないとworkflowは失敗します。手動で実行すると、確認なしに両方のWorkerをビルドします。CloudflareではWorkerごとに `main` ブランチのDeploy Hookを作り、URLをGitHubの `deploy` environmentのsecretに登録します。environmentのデプロイ対象は `main` ブランチと `v*` タグに限ります。Git連携はHookに必要なので切らず、各Workerの自動ビルド（ビルド設定の `auto_build_enabled`）だけを無効にします。build watch pathsはpushビルド専用なので使いません。
+ビルドはpushではなくDeploy Hookで起動します。`.github/workflows/deploy.yml` がGitHub Releaseの公開ごとに両方のWorkerのHookを呼びます。プレリリースではデプロイしません。HookはタグではなくWorkerに設定したブランチ（`main`）のHEADをビルドするため、ReleaseのタグがHEADを指していないとworkflowは失敗します。失敗したReleaseは、ノートに残らないよう削除してから作り直します。手動で実行すると、確認なしに両方のWorkerをビルドします。CloudflareではWorkerごとに `main` ブランチのDeploy Hookを作り、URLをGitHubの `deploy` environmentのsecretに登録します。environmentのデプロイ対象は `main` ブランチと `v*` タグに限ります。Git連携はHookに必要なので切らず、各Workerの自動ビルド（ビルド設定の `auto_build_enabled`）だけを無効にします。build watch pathsはpushビルド専用なので使いません。
 
 `omu-aikido.com` ゾーンのWAFは、URLに `s3`（大文字小文字を問わない）を含むリクエストを403にします。このためSiteとPlatformのクライアントは、ビルド資産のハッシュを `s` を含まないhexで出力します。`@nuxt/fonts` のフォントのファイル名はbase64urlのハッシュで変えられないため、名前に `s3` を含むフォントはWAFのルールを見直すまで配信されません。
 
@@ -45,7 +45,7 @@ SiteのWorker previewはSite build後に `cd apps/site && bun run preview` で�
 
 ### リリースノート
 
-Platformの `/releases` は、ビルド時にGitHub Releases APIから公開済みのReleaseを取得して表示します。Releaseのタイトルが見出し、公開日（日本時間）が日付になります。本文のうち最初の見出しより前にある箇条書き（`- `）だけを利用者向けの変更として載せ、見出しより後（自動生成のPR一覧など）は載せません。箇条書きがないReleaseとプレリリースは載せません。取得は認証なしで行い、失敗するとビルドも失敗します。その場合はDeploy workflowを手動で再実行します。GitHub Releaseに移す前のノートは `apps/platform/client/src/lib/legacyReleases.ts` に固定しています。
+Platformの `/releases` は、ビルド時にGitHub Releases APIから公開済みのReleaseを取得して表示します。Releaseのタイトルが見出し、公開日（日本時間）が日付になります。本文のうち最初の見出しより前にある箇条書き（`- `）だけを利用者向けの変更として載せ、見出しより後（自動生成のPR一覧など）は載せません。箇条書きがないReleaseとプレリリースは載せません。取得は認証なしで行い、失敗するとビルドも失敗します。その場合や、公開後に本文を直した場合は、Deploy workflowを手動で実行します。GitHub Releaseに移す前のノートは `apps/platform/client/src/lib/legacyReleases.ts` に固定しています。
 
 本文の例:
 
