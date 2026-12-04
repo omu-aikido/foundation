@@ -1,5 +1,9 @@
 <script setup lang="ts">
-  import { releases } from "@/lib/releases";
+  import { releases as publishedReleases } from "virtual:release-notes";
+
+  import { legacyReleases } from "@/lib/legacyReleases";
+
+  const releases = [...publishedReleases, ...legacyReleases];
 </script>
 
 <template>
@@ -9,7 +13,7 @@
     <div class="space-y-2">
       <article
         v-for="release in releases"
-        :key="release.date"
+        :key="`${release.date} ${release.title}`"
         class="bg-base rounded-lg p-6 shadow-sm"
       >
         <time :datetime="release.date" class="text-sub text-sm">{{ release.date }}</time>

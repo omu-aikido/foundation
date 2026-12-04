@@ -1,10 +1,7 @@
-interface Release {
-  date: string;
-  title: string;
-  changes: readonly string[];
-}
+import type { Release } from "virtual:release-notes";
 
-export const releases: readonly Release[] = [
+/** Notes from before release notes moved to GitHub Releases. */
+export const legacyReleases: readonly Release[] = [
   {
     date: "2026-11-12",
     title: "サインアップと画面の配色を改善",

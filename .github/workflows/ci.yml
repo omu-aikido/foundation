@@ -30,4 +30,6 @@ jobs:
       - name: Build Site with Nuxt/Nitro
         run: vp run build:site
       - name: Build Platform Worker locally
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: vp run build:platform
