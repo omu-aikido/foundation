@@ -19,7 +19,7 @@ describe("releases", () => {
 
     for (const date of dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Set(dates).size).toBe(dates.length);
-    expect(dates).toEqual(dates.toSorted().reverse());
+    expect(dates).toEqual([...dates].sort().reverse());
   });
 
   test("gives every entry a title and sentences ending in 。", () => {
