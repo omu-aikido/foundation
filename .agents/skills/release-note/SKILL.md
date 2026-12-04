@@ -11,7 +11,7 @@ disable-model-invocation: true
 ## 進める前に
 
 - `pwd`、`git status --short --branch`、`git worktree list` で作業場所と変更状態を確認する。
-- `AGENTS.md` と既存の `apps/client/src/lib/releases.ts` を読む。既存の未コミット変更は自分の変更と決めつけず、消去・リセット・上書きしない。
+- `AGENTS.md` と既存の `apps/platform/client/src/lib/releases.ts` を読む。既存の未コミット変更は自分の変更と決めつけず、消去・リセット・上書きしない。
 - リリースノート以外のコード変更、コミット、ブランチ操作はこのスキルの範囲外。
 
 ## 手順
@@ -51,12 +51,12 @@ disable-model-invocation: true
    - 表示や操作の改善: `〜を見直しました。` / `〜を分かりやすくしました。`
    - ライブラリ更新: `依存関係を更新しました。`
    - タイトルは短く、複数の変更をまとめるテーマにする。実装技術名やコミット名は入れない。
-   - 既存のエントリに合わせ、自然で簡潔な日本語と `。` で終わる文体を保つ。誇張、曖昧な社内向け表現、コミット ID、PR 番号は入れない。
+   - 既存のエントリに合わせ、自然で簡潔な日本語を保つ。誇張、曖昧な社内向け表現、コミット ID、PR 番号は入れない。
    - 利用者向けに説明できる変更が一つもない場合は、架空の項目を追加せず、その旨を伝えて確認を求める。
 
 4. **`releases.ts` を編集する**
 
-   `Release` 型を変えず、最新のエントリを配列の先頭に置く。日付はリリースノートを作成する当日の JST を `YYYY-MM-DD` で使う（`TZ=Asia/Tokyo date +%F`）。これは `scripts/check-release-note.ts` の日付チェックと一致させる。既に同じ日付のエントリがあれば重複追加せず、今回の変更をそのエントリにまとめる。
+   日付はリリースノートを作成する当日の JST（`TZ=Asia/Tokyo date +%F`）。既に同じ日付のエントリがあれば、今回の変更をそのエントリにまとめる。
 
    ```ts
    {
@@ -69,7 +69,7 @@ disable-model-invocation: true
    },
    ```
 
-   配列の順序、`date`・`title`・`changes` の形、既存エントリの内容を不必要に変えない。編集対象は原則として `apps/client/src/lib/releases.ts` だけにする。
+   既存エントリの内容を不必要に変えない。
 
 5. **書いた内容を自己確認する**
 
@@ -77,18 +77,16 @@ disable-model-invocation: true
 
    - 一般ユーザーが読んで、何が変わったかと自分へのメリットを理解できる
    - 技術的な仕組みではなく、画面や操作の結果を説明している
-   - 一つの日付に一つのエントリだけがあり、日付が降順になっている
    - 変更のない機能、測定していない効果、秘密情報を含めていない
    - 同じ内容を別の箇条書きで重複させていない
 
 ## 確認コマンド
 
-`apps/client/src/lib/releases.ts` を編集した後、少なくとも次を実行する。
+`apps/platform/client/src/lib/releases.ts` を編集した後、少なくとも次を実行する。
 
 ```bash
-bun test --isolate apps/client/test/lib/releases.test.ts
-bun run scripts/check-release-note.ts
-git diff --check
+bun test --isolate apps/platform/client/test/lib/releases.test.ts
+bun run scripts/platform/check-release-note.ts
 ```
 
-必要に応じて `vp lint apps/client/src` も実行する。`check-release-note.ts` は当日 JST の日付を検査するため、過去の日付を検証したい場合に `RELEASE_NOTE_DATE` を使うことはできるが、通常の PR で日付の不一致を隠すために使わない。失敗したら原因を直して再実行し、直せない場合は実行したコマンドと失敗理由を報告する。
+`RELEASE_NOTE_DATE` は過去の日付の検証専用で、日付の不一致を隠すために使わない。失敗したら原因を直して再実行し、直せない場合は実行したコマンドと失敗理由を報告する。
