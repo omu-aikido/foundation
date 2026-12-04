@@ -27,7 +27,7 @@ SiteのスタイルはPandaCSSだけである。Siteの画面と `packages/lot-a
 
 ## Site rendering
 
-SiteはNuxtのSSRを基本とする。安定した公開ページとツールはSSRでprerenderしてcached assetsとして維持し、予定表は最新予定を取得するruntime SSRにする。route別のCSR overrideと重複したprerender ruleは設けない。動きのない静的ページはrouteRulesの`noScripts`でクライアントJSなしに配信し、ホーム、お問い合わせ、予定表、各ツールはJSを維持する。security headersは`/**`のrouteRulesが個別ルールへマージされたまま、生成するCloudflare `_headers`でもSSR/asset双方に適用し、APIの`no-store`とNuxt SEO metadataも維持する。JSのないページ間の遷移は、reduced motionを望まない閲覧者に対してCSSのcross-document view transitionで切り替える。ブラウザAPIが必要なtimer/audio機能はmount後に初期化し、lotAikidoの乱数seedはSSR hydration後にshuffleしてサーバーと初期HTMLを一致させる。
+SiteはNuxtのSSRを基本とする。公開ページとツール、予定表のページはすべてprerenderしてassetsとして配信し、本番のWorkerでNuxtのレンダラーは動かさない。予定表のページは `/__calendar` から予定をクライアントで取得し、表示する期間（今日、月表示のクエリ）もクライアントで決める。route別のCSR overrideと重複したprerender ruleは設けない。動きのない静的ページはrouteRulesの`noScripts`でクライアントJSなしに配信し、ホーム、お問い合わせ、予定表、各ツールはJSを維持する。security headersは`/**`のrouteRulesが個別ルールへマージされたまま、生成するCloudflare `_headers`でもSSR/asset双方に適用し、APIの`no-store`とNuxt SEO metadataも維持する。JSのないページ間の遷移は、reduced motionを望まない閲覧者に対してCSSのcross-document view transitionで切り替える。ブラウザAPIが必要なtimer/audio機能はmount後に初期化し、lotAikidoの乱数seedはSSR hydration後にshuffleしてサーバーと初期HTMLを一致させる。
 
 ## Site security contract
 
@@ -35,7 +35,7 @@ SiteはNuxtのSSRを基本とする。安定した公開ページとツールは
 
 ## Cloudflare build
 
-SiteはNuxtのNitro `cloudflare_module` presetを使い、route renderingはNuxt SSRを基本とする。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v1 (`apps/site/.cloudflare/output/v1`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
+SiteはNuxtのNitro `cloudflare_module` presetを使い、prerender済みのページはassetsとして配信する。Workerが自前で応答するのは `/api/**`、`/__calendar`、`/sitemap.xml`、`/sitemap-index.xml` だけで、これ以外でassetsに存在しないパスは、`server/middleware/static-not-found.ts` がprerender済みの `/404`（クライアント描画のシェルで、`error.vue` が404を描く）をASSETS bindingから404で返す。スキャナーのリクエストでNuxtのレンダラーを読み込まないためで、新しいサーバールートは `server/utils/static-not-found.ts` の許可リストに加える（`tests/static-not-found.test.ts`）。devとprerender中はこのmiddlewareを通さず、通常どおりNuxtが描画する。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v1 (`apps/site/.cloudflare/output/v1`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
 
 この橋渡しはSiteの `package.json` で指定する `cf` バージョンに要求されるBuild Outputに合わせたもので、Site testsは生成物の配置と設定を検査し、`cf deploy --prebuilt --dry-run` がreaderとの互換性を検証する。Local Worker previewはWranglerの `--experimental-new-config` で同じ `cloudflare.config.ts` を読み、Nitro出力と `.output/public` を使う。Cloudflare CLI・Nitro更新時はこの契約を再確認する。
 
