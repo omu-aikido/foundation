@@ -35,7 +35,7 @@ SiteはNuxtのSSRを基本とする。安定した公開ページとツールは
 
 ## Cloudflare build
 
-SiteはNuxtのNitro `cloudflare_module` presetを使い、route renderingはNuxt SSRを基本とする。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v0 (`apps/site/.cloudflare/output/v0`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
+SiteはNuxtのNitro `cloudflare_module` presetを使い、route renderingはNuxt SSRを基本とする。Nitro `compiled` hookは同じ `apps/site/cloudflare.config.ts` のWorker設定を使い、Nitroのserver/public出力をBuild Output Specification v1 (`apps/site/.cloudflare/output/v1`)として配置する。Worker manifestはpartial形式とし、module inventoryはcf CLIのreaderにbundleから解決させる。
 
 この橋渡しはSiteの `package.json` で指定する `cf` バージョンに要求されるBuild Outputに合わせたもので、Site testsは生成物の配置と設定を検査し、`cf deploy --prebuilt --dry-run` がreaderとの互換性を検証する。Local Worker previewはWranglerの `--experimental-new-config` で同じ `cloudflare.config.ts` を読み、Nitro出力と `.output/public` を使う。Cloudflare CLI・Nitro更新時はこの契約を再確認する。
 

@@ -61,7 +61,7 @@ export async function writeCloudflareBuildOutput({
   // snapshot of publicDir, so the license report has to be copied before that.
   await publishClientLicenseReport(buildDir, absolutePublicDir);
 
-  const outputDir = join(absoluteRoot, ".cloudflare/output/v0");
+  const outputDir = join(absoluteRoot, ".cloudflare/output/v1");
   const workerDir = join(outputDir, "workers/default");
   const bundleDir = join(workerDir, "bundle");
   const assetsDir = join(workerDir, "assets");
