@@ -60,6 +60,7 @@ export async function writeCloudflareBuildOutput({
   // Nuxt publishes dist/client/_nuxt only. The Cloudflare asset directory is a
   // snapshot of publicDir, so the license report has to be copied before that.
   await publishClientLicenseReport(buildDir, absolutePublicDir);
+  await publishNotFoundPage(absolutePublicDir);
 
   const outputDir = join(absoluteRoot, ".cloudflare/output/v1");
   const workerDir = join(outputDir, "workers/default");
@@ -113,6 +114,17 @@ async function publishClientLicenseReport(buildDir: string, publicDir: string): 
   }
   if (size === 0) throw new Error("Client license report not found");
   await copyFile(source, join(publicDir, "licenses.txt"));
+}
+
+// Nitro prerenders /404 as 404/index.html, but the asset layer's 404-page handling looks for
+// 404.html. Prerendering "/404.html" directly yields Nuxt's client-only SPA shell instead.
+async function publishNotFoundPage(publicDir: string): Promise<void> {
+  try {
+    await copyFile(join(publicDir, "404/index.html"), join(publicDir, "404.html"));
+  } catch (error) {
+    if (isMissingFile(error)) throw new Error("Prerendered 404 page not found");
+    throw error;
+  }
 }
 
 function isMissingFile(error: unknown): boolean {

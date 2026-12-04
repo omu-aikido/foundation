@@ -25,8 +25,12 @@ export default defineConfig({
       },
       enabled: true,
     },
+    // Unknown paths get the prerendered 404.html from the asset layer, so scanner traffic never
+    // starts the Worker. Only the server routes below run it.
     assets: {
       htmlHandling: "drop-trailing-slash",
+      notFoundHandling: "404-page",
+      runWorkerFirst: ["/api/*", "/__calendar", "/sitemap.xml"],
     },
     domains: ["omu-aikido.com"],
     env: {
