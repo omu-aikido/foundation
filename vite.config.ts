@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   staged: {
-    "*": "vp check --fix",
+    "*": ["bun fmt --no-error-on-unmatched-pattern --ignore-unknown", "vp check --no-fmt --fix"],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
@@ -60,7 +60,7 @@ export default defineConfig({
     // Keep migrated commands fresh; builds and type generation produce environment-dependent artifacts.
     cache: { tasks: false },
     tasks: {
-      check: "vp check",
+      check: "bun fmt --check && vp check --no-fmt",
       "dev:platform": "bun scripts/platform/dev.ts",
       "dev:site": "bun scripts/site/dev.ts",
       "generate-types:server": "cd apps/platform/server && bun run cf-typegen",
