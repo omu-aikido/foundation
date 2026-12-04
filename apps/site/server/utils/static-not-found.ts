@@ -6,8 +6,8 @@ import { securityHeaders } from "../../security-headers";
 const serverRoutePaths = new Set(["/__calendar", "/sitemap.xml", "/sitemap-index.xml"]);
 const serverRoutePrefixes = ["/api"];
 
-// Prerendered by nitro.prerender.routes. The page is a client-rendered shell, so error.vue
-// draws the 404 in the browser and the Worker never loads the Nuxt renderer.
+// Prerendered from app/pages/404.vue (nitro.prerender.routes). The HTML is complete and has no
+// client script, so the Worker never loads the Nuxt renderer to draw it.
 const NOT_FOUND_ASSET_PATH = "/404";
 
 export function isServerRoute(pathname: string): boolean {

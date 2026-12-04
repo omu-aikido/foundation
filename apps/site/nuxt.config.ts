@@ -27,7 +27,7 @@ const prerenderRoutes = [
   "/sitemap-index.xml",
   "/support",
   "/terms-of-service",
-  "/404.html",
+  "/404",
 ];
 
 export default defineNuxtConfig({
@@ -96,6 +96,7 @@ export default defineNuxtConfig({
       cors: false,
       headers: { "Cache-Control": "no-store" },
     },
+    "/404": { noScripts: true },
     "/about": { noScripts: true },
     "/about/aikido": { noScripts: true },
     "/about/links": { noScripts: true },
