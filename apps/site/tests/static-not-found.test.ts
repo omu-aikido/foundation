@@ -67,6 +67,15 @@ describe("存在しないパス", () => {
     expect(head?.status).toBe(404);
     expect(await head?.text()).toBe("");
   });
+
+  it("404 ページのアセットを読めなくても、そのエラー本文は返さず 404 を返す", async () => {
+    const response = await respondStaticNotFound(new Request("https://example.com/register"), {
+      fetch: async () => new Response("asset error", { status: 500 }),
+    });
+
+    expect(response?.status).toBe(404);
+    expect(await response?.text()).toBe("Not Found");
+  });
 });
 
 describe("サーバールート", () => {

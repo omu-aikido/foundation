@@ -3,6 +3,8 @@ import { securityHeaders } from "../../security-headers";
 // Paths the Worker answers itself. Everything else is a prerendered asset (served before the
 // Worker runs) or a 404. An allowlist is used because a denylist would let any unlisted scanner
 // path reach the Nuxt renderer, which is the cost this middleware exists to avoid.
+// `/sitemap.xml` is registered by @nuxtjs/sitemap, not by a file under server/routes.
+// `/sitemap-index.xml` is prerendered too, but stays listed because its handler still exists.
 const serverRoutePaths = new Set(["/__calendar", "/sitemap.xml", "/sitemap-index.xml"]);
 const serverRoutePrefixes = ["/api"];
 
@@ -29,6 +31,8 @@ export async function respondStaticNotFound(
     new Request(new URL(NOT_FOUND_ASSET_PATH, url), { method: "GET" }),
   );
   const headers = new Headers(securityHeaders);
-  headers.set("Content-Type", "text/html; charset=utf-8");
-  return new Response(request.method === "HEAD" ? null : page.body, { status: 404, headers });
+  // A missing or failing /404 asset must not leak its own error body; answer plainly instead.
+  headers.set("Content-Type", page.ok ? "text/html; charset=utf-8" : "text/plain; charset=utf-8");
+  const body = page.ok ? page.body : "Not Found";
+  return new Response(request.method === "HEAD" ? null : body, { status: 404, headers });
 }

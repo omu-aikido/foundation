@@ -27,7 +27,7 @@ SiteのスタイルはPandaCSSだけである。Siteの画面と `packages/lot-a
 
 ## Site rendering
 
-SiteはNuxtのSSRを基本とする。公開ページとツール、予定表のページはすべてprerenderしてassetsとして配信し、本番のWorkerでNuxtのレンダラーは動かさない。予定表のページは `/__calendar` から予定をクライアントで取得し、表示する期間（今日、月表示のクエリ）もクライアントで決める。route別のCSR overrideと重複したprerender ruleは設けない。動きのない静的ページはrouteRulesの`noScripts`でクライアントJSなしに配信し、ホーム、お問い合わせ、予定表、各ツールはJSを維持する。security headersは`/**`のrouteRulesが個別ルールへマージされたまま、生成するCloudflare `_headers`でもSSR/asset双方に適用し、APIの`no-store`とNuxt SEO metadataも維持する。JSのないページ間の遷移は、reduced motionを望まない閲覧者に対してCSSのcross-document view transitionで切り替える。ブラウザAPIが必要なtimer/audio機能はmount後に初期化し、lotAikidoの乱数seedはSSR hydration後にshuffleしてサーバーと初期HTMLを一致させる。
+SiteはNuxtのSSRを基本とする。公開ページとツール、予定表のページはすべてprerenderしてassetsとして配信し、本番のWorkerではページを描画しない（Nuxtのレンダラーを読み込まない）。予定表のページは `/__calendar` から予定をクライアントで取得し、表示する期間（今日、月表示のクエリ）もクライアントで決める。route別のCSR overrideと重複したprerender ruleは設けない。動きのない静的ページはrouteRulesの`noScripts`でクライアントJSなしに配信し、ホーム、お問い合わせ、予定表、各ツールはJSを維持する。security headersは`/**`のrouteRulesが個別ルールへマージされたまま、生成するCloudflare `_headers`でもSSR/asset双方に適用し、APIの`no-store`とNuxt SEO metadataも維持する。JSのないページ間の遷移は、reduced motionを望まない閲覧者に対してCSSのcross-document view transitionで切り替える。ブラウザAPIが必要なtimer/audio機能はmount後に初期化し、lotAikidoの乱数seedはSSR hydration後にshuffleしてサーバーと初期HTMLを一致させる。
 
 ## Site security contract
 
