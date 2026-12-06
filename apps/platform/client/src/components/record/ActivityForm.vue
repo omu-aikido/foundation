@@ -1,5 +1,7 @@
 <script setup lang="ts">
   import { createActivitySchema } from "record-domain";
+  import { css } from "styled-system/css";
+  import { action, alert } from "styled-system/recipes";
   import { format } from "date-fns";
   import FormPattern from "@/components/ui/FormPattern.vue";
   import Input from "../../components/ui/UiInput.vue";
@@ -67,10 +69,14 @@
       if (value !== previousValue) form.reset(getDefaultValues());
     },
   );
+
+  const container = css({ p: "2" });
+  const errorAlert = [alert({ tone: "error" }), css({ mt: "0" })];
+  const submitButton = [action({ tone: "primary" }), css({ w: "full" })];
 </script>
 
 <template>
-  <div class="p-2">
+  <div :class="container">
     <form data-testid="activity-form" @submit.prevent.stop="form.handleSubmit">
       <FormPattern>
         <template #fields>
@@ -115,7 +121,7 @@
         </template>
 
         <template v-if="props.error" #feedback>
-          <p class="alert-error mt-0" role="alert">{{ props.error }}</p>
+          <p :class="errorAlert" role="alert">{{ props.error }}</p>
         </template>
 
         <template #primary>
@@ -123,7 +129,7 @@
             <template #default="{ canSubmit }">
               <button
                 type="submit"
-                class="btn-primary w-full"
+                :class="submitButton"
                 :disabled="props.loading || !canSubmit"
                 :aria-busy="props.loading"
                 data-testid="submit-btn"

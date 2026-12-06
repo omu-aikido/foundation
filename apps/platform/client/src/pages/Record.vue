@@ -6,6 +6,7 @@
   import UiDialog from "@/components/ui/UiDialog.vue";
   import { computed, ref } from "vue";
   import { endOfMonth, format, isSameDay, parseISO, startOfMonth } from "date-fns";
+  import { css } from "styled-system/css";
   import { useActivities, useAddActivity, useDeleteActivity } from "@/composable/useActivity";
 
   // Mutations
@@ -84,19 +85,108 @@
       isSameDay(parseISO(a.date), parseISO(selectedDate.value)),
     );
   });
+
+  const transitionColors = {
+    transitionProperty:
+      "color, background-color, border-color, text-decoration-color, fill, stroke",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+  } as const;
+  const iconButton = {
+    color: "subtext",
+    cursor: "pointer",
+    borderRadius: "full",
+    borderStyle: "none",
+    bg: "transparent",
+    ...transitionColors,
+  } as const;
+
+  const page = css({
+    maxW: "7xl",
+    px: "4",
+    mx: "auto",
+    display: "flex",
+    minH: "[calc(100vh - 4rem)]",
+    flexDirection: "column",
+  });
+  const content = css({
+    maxW: "2xl",
+    gap: "4",
+    mx: "auto",
+    display: "flex",
+    w: "full",
+    flex: "1",
+    flexDirection: "column",
+  });
+  const heading = css({ textStyle: "heading1", color: "text", flexShrink: "0" });
+  const errorBanner = css({
+    bg: "red.500/10",
+    color: "red.500",
+    p: "4",
+    borderRadius: "lg",
+    flexShrink: "0",
+  });
+  const listArea = css({ minH: "0", flex: "1" });
+  const dialog = css({
+    maxW: "md",
+    bg: "surface.0",
+    borderRadius: "xl",
+    boxShadow: "md",
+    p: "6",
+    borderColor: "overlay.0",
+    maxH: "[90vh]",
+    overflowY: "auto",
+    borderWidth: "1px",
+    borderStyle: "solid",
+  });
+  const dialogHeader = css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    mb: "4",
+  });
+  const emphasis = css({ fontSize: "lg", lineHeight: "lg", fontWeight: "bold", color: "text" });
+  const closeButton = css({ p: "1", ...iconButton });
+  const dayRecords = css({
+    mt: "8",
+    pt: "6",
+    borderColor: "overlay.0",
+    borderTopWidth: "1px",
+    borderTopStyle: "solid",
+  });
+  const dayRecordsTitle = css({
+    fontSize: "sm",
+    lineHeight: "sm",
+    fontWeight: "bold",
+    color: "subtext",
+    mb: "3",
+  });
+  const recordList = css({ gap: "2", display: "flex", flexDirection: "column" });
+  const recordItem = css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    p: "3",
+    bg: "surface.0",
+    borderRadius: "lg",
+  });
+  const periodLine = css({ gap: "2", display: "flex", alignItems: "baseline" });
+  const sub = css({ textStyle: "sub", color: "subtext" });
+  const deleteButton = css({ p: "2", ...iconButton, _hover: { color: "red.500" } });
+  const deleteIcon = css({ w: "5", h: "5" });
 </script>
 
 <template>
-  <div class="max-w-7xl px-4 mx-auto flex min-h-[calc(100vh-4rem)] flex-col">
+  <div :class="page">
     <Show when="signed-in">
-      <div class="max-w-2xl gap-4 mx-auto flex w-full flex-1 flex-col">
-        <h1 class="heading-1 shrink-0">活動記録</h1>
+      <div :class="content">
+        <h1 :class="heading">活動記録</h1>
 
-        <div v-if="error" class="bg-red-500/10 text-red-500 p-4 rounded-lg shrink-0">
+        <div v-if="error" :class="errorBanner">
           {{ error }}
         </div>
 
-        <div class="min-h-0 flex-1">
+        <div :class="listArea">
           <ActivityList
             :activities="activities"
             :loading="loading"
@@ -110,18 +200,13 @@
       <UiDialog
         :open="isModalOpen"
         title="記録を追加・削除"
-        content-class="max-w-md bg-surface0 rounded-xl shadow-md p-6 border-overlay0 max-h-[90vh] overflow-y-auto border"
+        :content-class="dialog"
         @update:open="handleModalOpenChange"
       >
         <template #title>
-          <div class="flex-between mb-4">
-            <h2 class="text-lg font-bold text">記録を追加・削除</h2>
-            <button
-              type="button"
-              aria-label="閉じる"
-              class="p-1 text-subtext bg-overlay1 cursor-pointer rounded-full border-none bg-transparent transition-colors"
-              @click="closeModal"
-            >
+          <div :class="dialogHeader">
+            <h2 :class="emphasis">記録を追加・削除</h2>
+            <button type="button" aria-label="閉じる" :class="closeButton" @click="closeModal">
               <div class="i-lucide:x" />
             </button>
           </div>
@@ -135,24 +220,16 @@
           @submit="handleSubmit"
         />
 
-        <div v-if="selectedDateActivities.length > 0" class="mt-8 pt-6 border-overlay0 border-t">
-          <h4 class="text-sm font-bold text-subtext mb-3">この日の記録</h4>
-          <div class="gap-2 flex flex-col">
-            <div
-              v-for="activity in selectedDateActivities"
-              :key="activity.id"
-              class="flex-between p-3 bg-surface0 rounded-lg"
-            >
-              <div class="gap-2 flex items-baseline">
-                <span class="text-lg font-bold text">{{ activity.period }}</span>
-                <span class="text-sub">時間</span>
+        <div v-if="selectedDateActivities.length > 0" :class="dayRecords">
+          <h4 :class="dayRecordsTitle">この日の記録</h4>
+          <div :class="recordList">
+            <div v-for="activity in selectedDateActivities" :key="activity.id" :class="recordItem">
+              <div :class="periodLine">
+                <span :class="emphasis">{{ activity.period }}</span>
+                <span :class="sub">時間</span>
               </div>
-              <button
-                class="p-2 text-subtext hover:text-red-500 bg-overlay1 cursor-pointer rounded-full border-none bg-transparent transition-colors"
-                title="記録を削除"
-                @click="handleDelete(activity.id)"
-              >
-                <div class="i-lucide:trash-2 sq-5" />
+              <button :class="deleteButton" title="記録を削除" @click="handleDelete(activity.id)">
+                <div class="i-lucide:trash-2" :class="deleteIcon" />
               </button>
             </div>
           </div>

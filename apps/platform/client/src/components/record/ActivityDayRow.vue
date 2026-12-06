@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import type { Activity } from "record-domain";
   import { computed } from "vue";
+  import { css } from "styled-system/css";
   import { ja } from "date-fns/locale";
   import * as dateFns from "date-fns";
 
@@ -53,14 +54,76 @@
   const isToday = (date: Date) => {
     return dateFns.isSameDay(date, new Date());
   };
+
+  const transitionColors = {
+    transitionProperty:
+      "color, background-color, border-color, text-decoration-color, fill, stroke",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+  } as const;
+
+  const row = css({
+    minH: "16",
+    borderColor: "overlay.0",
+    position: "relative",
+    display: "flex",
+    cursor: "pointer",
+    alignItems: "stretch",
+    borderBottomWidth: "1px",
+    borderBottomStyle: "solid",
+    ...transitionColors,
+  });
+  const today = css({ bg: "blue.50/10" });
+  const otherDay = css({ _hover: { bg: "surface.0" } });
+  const dateColumn = css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "4",
+    w: "12",
+    p: "2",
+    flexShrink: "0",
+    alignItems: "center",
+    justifyContent: "center",
+    ...transitionColors,
+  });
+  const dayNumber = css({ fontSize: "lg", fontWeight: "bold", lineHeight: "none" });
+  const dayNumberColor = css({ color: "text" });
+  const weekday = css({ fontSize: "xs", fontWeight: "medium", mt: "1", lineHeight: "none" });
+  const weekdayColor = css({ color: "subtext" });
+  const sunday = css({ color: "red.500" });
+  const saturday = css({ color: "blue.500" });
+  const summaryColumn = css({
+    p: "2",
+    display: "flex",
+    flex: "1",
+    flexDirection: "column",
+    justifyContent: "center",
+  });
+  const summary = css({ display: "flex", alignItems: "center", justifyContent: "space-between" });
+  const total = css({ gap: "2", display: "flex", alignItems: "baseline" });
+  const sub = css({ textStyle: "sub", color: "subtext" });
+  const totalValue = css({ fontSize: "xl", lineHeight: "xl", fontWeight: "bold", color: "text" });
+  const addHint = css({
+    display: "flex",
+    h: "full",
+    alignItems: "center",
+    opacity: "0",
+    _hover: { opacity: "1" },
+  });
+  const addLabel = css({
+    gap: "1",
+    color: "overlay.0",
+    display: "inline-flex",
+    alignItems: "center",
+    transitionProperty: "opacity",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+  });
 </script>
 
 <template>
   <div
-    :class="[
-      'min-h-16 border-overlay0 relative flex cursor-pointer items-stretch border-b transition-colors',
-      isToday(date) ? 'bg-blue-50/10' : 'hover:bg-surface0',
-    ]"
+    :class="[row, isToday(date) ? today : otherDay]"
     role="button"
     tabindex="0"
     :aria-label="accessibleLabel"
@@ -69,41 +132,33 @@
     @keydown.enter.prevent="handleDateClick"
     @keydown.space.prevent="handleDateClick"
   >
-    <div class="stack w-12 p-2 flex-shrink-0 items-center justify-center transition-colors">
+    <div :class="dateColumn">
       <span
-        :class="[
-          'text-lg font-bold text leading-none',
-          isSunday(date) ? 'text-red-500' : isSaturday(date) ? 'text-blue-500' : '',
-        ]"
+        :class="[dayNumber, isSunday(date) ? sunday : isSaturday(date) ? saturday : dayNumberColor]"
       >
         {{ getDay(date) }}
       </span>
       <span
-        :class="[
-          'text-xs font-medium mt-1 text-subtext leading-none',
-          isSunday(date) ? 'text-red-500' : isSaturday(date) ? 'text-blue-500' : '',
-        ]"
+        :class="[weekday, isSunday(date) ? sunday : isSaturday(date) ? saturday : weekdayColor]"
       >
         {{ getWeekday(date) }}
       </span>
     </div>
 
-    <div class="p-2 flex flex-1 flex-col justify-center">
-      <div v-if="activities.length > 0" class="flex-between">
-        <div class="gap-2 flex items-baseline">
-          <span class="text-sub">合計</span>
-          <span class="text-xl font-bold text">
+    <div :class="summaryColumn">
+      <div v-if="activities.length > 0" :class="summary">
+        <div :class="total">
+          <span :class="sub">合計</span>
+          <span :class="totalValue">
             {{ totalPeriod }}
           </span>
-          <span class="text-sub">時間</span>
+          <span :class="sub">時間</span>
         </div>
-        <span class="text-sm text-subtext"> {{ activities.length }}件の記録 </span>
+        <span :class="sub"> {{ activities.length }}件の記録 </span>
       </div>
 
-      <div v-else class="flex h-full items-center opacity-0 hover:opacity-100">
-        <span
-          class="gap-1 text-overlay0 day-row:hover:opacity-100 inline-flex items-center transition-opacity"
-        >
+      <div v-else :class="addHint">
+        <span :class="addLabel">
           <div class="i-lucide:plus" />
           記録を追加
         </span>

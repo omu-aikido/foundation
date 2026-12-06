@@ -1,60 +1,48 @@
 <template>
-  <div class="stack">
-    <div v-if="!user" class="animate-pulse flex-between gap-4">
-      <div class="gap-4 min-w-0 flex items-center">
-        <div class="avatar-lg bg-overlay1" />
-        <div class="min-w-0 gap-1 flex flex-col">
-          <div class="h-7 w-32 bg-overlay1 rounded-md text-lg font-bold text-transparent">
-            User Name
-          </div>
-          <div class="h-5 w-24 bg-overlay1 rounded-md text-base text-transparent">@username</div>
+  <div :class="stack">
+    <div v-if="!user" :class="[header, pulse]">
+      <div :class="identity">
+        <div :class="avatarSkeleton" />
+        <div :class="nameSkeletons">
+          <div :class="nameSkeleton">User Name</div>
+          <div :class="usernameSkeleton">@username</div>
         </div>
       </div>
-      <div class="h-8 w-14 rounded-md bg-overlay1 shrink-0" />
+      <div :class="buttonSkeleton" />
     </div>
 
-    <div v-else-if="!isEditing" class="flex-between gap-4">
-      <div class="gap-4 min-w-0 flex items-center">
-        <div
-          class="w-14 h-14 relative shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_var(--color-overlay0)]"
-        >
-          <img :src="safeImageUrl" :alt="user?.firstName || 'Profile'" uno-rounded-img />
+    <div v-else-if="!isEditing" :class="header">
+      <div :class="identity">
+        <div :class="avatarFrame">
+          <img :src="safeImageUrl" :alt="user?.firstName || 'Profile'" :class="avatarImage" />
         </div>
-        <div class="min-w-0">
-          <h2 class="text-lg font-bold text my-0 truncate">
-            {{ user?.lastName }} {{ user?.firstName }}
-          </h2>
-          <p class="text-base text-subtext my-0 truncate">
+        <div :class="nameBlock">
+          <h2 :class="fullName">{{ user?.lastName }} {{ user?.firstName }}</h2>
+          <p :class="username">
             {{ user?.username ? "@" + user?.username : "" }}
           </p>
         </div>
       </div>
-      <button type="button" class="btn-secondary px-3 py-1.5 text-sm" @click="isEditing = true">
-        編集
-      </button>
+      <button type="button" :class="editButton" @click="isEditing = true">編集</button>
     </div>
 
     <form v-else @submit.prevent="handleSubmit">
       <FormPattern>
         <template #fields>
-          <div class="stack">
-            <div class="gap-4 flex items-start">
-              <div
-                class="w-14 h-14 group relative shrink-0 overflow-hidden rounded-full shadow-[0_0_0_2px_var(--color-overlay0)]"
-              >
+          <div :class="stack">
+            <div :class="usernameRow">
+              <div class="group" :class="avatarFrame">
                 <img
                   :src="safePreviewImageUrl"
                   :alt="user?.firstName || 'Profile'"
-                  uno-rounded-img
+                  :class="avatarImage"
                 />
-                <label
-                  class="inset-0 bg-black/60 absolute flex cursor-pointer flex-col items-center justify-center opacity-60 transition-opacity duration-200 group-hover:opacity-100"
-                >
-                  <span class="text-white font-medium text-[0.625rem]">変更</span>
+                <label :class="imagePicker">
+                  <span :class="imagePickerLabel">変更</span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    class="inset-0 absolute h-full w-full cursor-pointer opacity-0"
+                    :class="imageInput"
                     @change="handleImageChange"
                   />
                 </label>
@@ -62,7 +50,7 @@
               <Input v-model="formData.username" label="ユーザー名" />
             </div>
 
-            <div class="gap-3 grid grid-cols-2">
+            <div :class="nameFields">
               <Input v-model="formData.lastName" label="姓" />
               <Input v-model="formData.firstName" label="名" />
             </div>
@@ -70,16 +58,16 @@
         </template>
 
         <template v-if="message" #feedback>
-          <p :class="['text-sm font-medium', isError ? 'text-red-500' : 'text-green-500']">
+          <p :class="[feedback, isError ? errorText : successText]">
             {{ message }}
           </p>
         </template>
 
         <template #secondary>
-          <button type="button" class="btn-secondary w-full" @click="cancelEdit">キャンセル</button>
+          <button type="button" :class="cancelButton" @click="cancelEdit">キャンセル</button>
         </template>
         <template #primary>
-          <button type="submit" class="btn-primary w-full" :disabled="isSubmitting">
+          <button type="submit" :class="saveButton" :disabled="isSubmitting">
             {{ isSubmitting ? "保存中..." : "保存" }}
           </button>
         </template>
@@ -95,6 +83,8 @@
   import { useUser } from "@clerk/vue";
   import { validateProfileImage } from "@/composable/profileImage";
   import { computed, reactive, ref, watch } from "vue";
+  import { css } from "styled-system/css";
+  import { action, avatar } from "styled-system/recipes";
 
   const $accountPatch = hc.user.clerk.account.$patch;
   const { user: clerkUser } = useUser();
@@ -237,4 +227,99 @@
     updateFormData();
     isEditing.value = false;
   }
+
+  const stack = css({ display: "flex", flexDirection: "column", gap: "4" });
+  const pulse = css({ animation: "pulse" });
+  const header = css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "4",
+  });
+  const identity = css({ gap: "4", minW: "0", display: "flex", alignItems: "center" });
+  const avatarSkeleton = avatar({ size: "lg" });
+  const nameSkeletons = css({ minW: "0", gap: "1", display: "flex", flexDirection: "column" });
+  const nameSkeleton = css({
+    h: "[1.75rem]",
+    w: "32",
+    bg: "overlay.1",
+    borderRadius: "md",
+    fontSize: "lg",
+    lineHeight: "lg",
+    fontWeight: "bold",
+    color: "transparent",
+  });
+  const usernameSkeleton = css({
+    h: "5",
+    w: "24",
+    bg: "overlay.1",
+    borderRadius: "md",
+    color: "transparent",
+  });
+  const buttonSkeleton = css({
+    h: "8",
+    w: "14",
+    borderRadius: "md",
+    bg: "overlay.1",
+    flexShrink: "0",
+  });
+  const avatarFrame = css({
+    w: "14",
+    h: "14",
+    position: "relative",
+    flexShrink: "0",
+    overflow: "hidden",
+    borderRadius: "full",
+    boxShadow: "[0 0 0 2px {colors.overlay.0}]",
+  });
+  const avatarImage = css({ w: "full", h: "full", objectFit: "cover", borderRadius: "sm" });
+  const nameBlock = css({ minW: "0" });
+  const fullName = css({
+    fontSize: "lg",
+    lineHeight: "lg",
+    fontWeight: "bold",
+    color: "text",
+    my: "0",
+    truncate: true,
+  });
+  const username = css({ color: "subtext", my: "0", truncate: true });
+  const editButton = [
+    action({ tone: "secondary" }),
+    css({ px: "3", py: "1.5", fontSize: "sm", lineHeight: "sm" }),
+  ];
+  const usernameRow = css({ gap: "4", display: "flex", alignItems: "flex-start" });
+  const imagePicker = css({
+    inset: "0",
+    bg: "black/60",
+    position: "absolute",
+    display: "flex",
+    cursor: "pointer",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: "0.6",
+    transitionProperty: "opacity",
+    transitionTimingFunction: "default",
+    transitionDuration: "normal",
+    _groupHover: { opacity: "1" },
+  });
+  const imagePickerLabel = css({ color: "white", fontWeight: "medium", fontSize: "[0.625rem]" });
+  const imageInput = css({
+    inset: "0",
+    position: "absolute",
+    h: "full",
+    w: "full",
+    cursor: "pointer",
+    opacity: "0",
+  });
+  const nameFields = css({
+    gap: "3",
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  });
+  const feedback = css({ fontSize: "sm", lineHeight: "sm", fontWeight: "medium" });
+  const errorText = css({ color: "red.500" });
+  const successText = css({ color: "green.500" });
+  const cancelButton = [action({ tone: "secondary" }), css({ w: "full" })];
+  const saveButton = [action({ tone: "primary" }), css({ w: "full" })];
 </script>
