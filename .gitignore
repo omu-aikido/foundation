@@ -52,3 +52,6 @@ apps/platform/server/worker-configuration.d.ts
 # Finder (MacOS) folder config
 .DS_Store
 .vitest/
+
+.agents/skills
+.claude/skills
