@@ -617,7 +617,7 @@
   });
   const statBottom = css({ p: "4", textAlign: "center" });
   const statValue = css({ textStyle: "heading1", color: "text" });
-  const historyTitle = css({ fontWeight: "medium", color: "base" });
+  const historyTitle = css({ fontWeight: "medium", color: "text" });
   const historyTableWrap = css({ overflowX: "auto" });
   const historyTable = table();
   const rowDivider = css({
@@ -719,7 +719,7 @@
     w: "full",
     px: "3",
     py: "2",
-    color: "base",
+    color: "text",
     bg: "base",
     borderWidth: "1px",
     borderStyle: "solid",

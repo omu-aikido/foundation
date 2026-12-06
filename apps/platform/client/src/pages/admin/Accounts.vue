@@ -393,7 +393,7 @@
     w: { sm: "72" },
     px: "3",
     py: "2",
-    color: "base",
+    color: "text",
     bg: "base",
     borderWidth: "1px",
     borderStyle: "solid",
