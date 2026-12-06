@@ -1,9 +1,18 @@
 <script setup lang="ts">
+  import { css } from "styled-system/css";
   import AdminMenu from "@/components/admin/AdminMenu.vue";
+
+  const layout = css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "6",
+    px: { base: "3", md: "6" },
+    py: "4",
+  });
 </script>
 
 <template>
-  <div class="gap-6 px-3 py-4 md:px-6 flex flex-col">
+  <div :class="layout">
     <AdminMenu />
     <slot />
   </div>
