@@ -27,8 +27,11 @@
   }
 }
 
-hr {
-  border: none;
-  border-top: 1px solid var(--color-overlay0);
-  opacity: 0.2;
+/* レイヤー外だと Panda の utilities に勝ち、hr への border-none や opacity の指定が効かない。 */
+@layer base {
+  hr {
+    border: none;
+    border-top: 1px solid var(--color-overlay0);
+    opacity: 0.2;
+  }
 }

@@ -34,7 +34,6 @@ export const action = defineRecipe({
     borderRadius: "md",
     px: "4",
     py: "2",
-    fontSize: "base",
     cursor: "pointer",
     ...transitionAll,
     _disabled: { opacity: "0.5", cursor: "not-allowed" },
