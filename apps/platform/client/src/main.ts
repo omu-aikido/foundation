@@ -4,7 +4,6 @@ import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 
 import "./assets/panda.css";
 import "./assets/main.css";
-import "virtual:uno.css";
 
 import App from "./App.vue";
 import { isIgnoredBrowserInternalError } from "./lib/browserInternalError";

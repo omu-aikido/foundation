@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import IconLucideChevronLeft from "~icons/lucide/chevron-left";
+  import IconLucideChevronRight from "~icons/lucide/chevron-right";
   import type { Activity } from "record-domain";
   import ActivityDayRow from "@/components/record/ActivityDayRow.vue";
   import { computed } from "vue";
@@ -126,7 +128,7 @@
       data-testid="prev-month-btn"
       @click="handlePrevMonth"
     >
-      <div class="i-lucide:chevron-left" />
+      <IconLucideChevronLeft />
     </button>
 
     <h2 :class="monthTitle" data-testid="month-header">
@@ -140,7 +142,7 @@
       data-testid="next-month-btn"
       @click="handleNextMonth"
     >
-      <div class="i-lucide:chevron-right" />
+      <IconLucideChevronRight />
     </button>
   </div>
 

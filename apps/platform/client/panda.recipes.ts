@@ -9,7 +9,7 @@ const transitionAll = {
 } as const;
 
 // card
-export const panel = defineRecipe({
+const panel = defineRecipe({
   className: "panel",
   base: {
     color: "subtext",
@@ -24,7 +24,7 @@ export const panel = defineRecipe({
 });
 
 // btn と btn-primary / btn-secondary / btn-danger
-export const action = defineRecipe({
+const action = defineRecipe({
   className: "action",
   base: {
     display: "inline-flex",
@@ -65,7 +65,7 @@ export const action = defineRecipe({
 });
 
 // alert-error / alert-success
-export const alert = defineRecipe({
+const alert = defineRecipe({
   className: "alert",
   base: {
     mt: "4",
@@ -85,7 +85,7 @@ export const alert = defineRecipe({
 });
 
 // avatar-*
-export const avatar = defineRecipe({
+const avatar = defineRecipe({
   className: "avatar",
   base: {
     borderRadius: "full",
@@ -105,7 +105,7 @@ export const avatar = defineRecipe({
 });
 
 // badge-*
-export const badge = defineRecipe({
+const badge = defineRecipe({
   className: "badge",
   base: {
     px: "2",
@@ -128,7 +128,7 @@ export const badge = defineRecipe({
 });
 
 // input-base
-export const field = defineRecipe({
+const field = defineRecipe({
   className: "field",
   base: {
     w: "full",
@@ -147,7 +147,7 @@ export const field = defineRecipe({
 });
 
 // table-base / th-base / td-base
-export const table = defineRecipe({
+const table = defineRecipe({
   className: "table",
   base: {
     w: "full",
@@ -159,7 +159,7 @@ export const table = defineRecipe({
   },
 });
 
-export const cell = defineRecipe({
+const cell = defineRecipe({
   className: "cell",
   base: {
     px: "4",
@@ -176,7 +176,7 @@ export const cell = defineRecipe({
 });
 
 // loading-spinner
-export const spinner = defineRecipe({
+const spinner = defineRecipe({
   className: "spinner",
   base: {
     w: "10",
@@ -192,7 +192,7 @@ export const spinner = defineRecipe({
 });
 
 // skeleton
-export const skeleton = defineRecipe({
+const skeleton = defineRecipe({
   className: "skeleton",
   base: {
     animation: "pulse",
@@ -200,3 +200,16 @@ export const skeleton = defineRecipe({
     borderRadius: "sm",
   },
 });
+
+export const recipes = {
+  panel,
+  action,
+  alert,
+  avatar,
+  badge,
+  field,
+  table,
+  cell,
+  spinner,
+  skeleton,
+};

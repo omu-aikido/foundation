@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import IconLucideTrash2 from "~icons/lucide/trash-2";
+  import IconLucideX from "~icons/lucide/x";
   import ActivityForm from "@/components/record/ActivityForm.vue";
   import ActivityList from "@/components/record/ActivityList.vue";
   import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
@@ -207,7 +209,7 @@
           <div :class="dialogHeader">
             <h2 :class="emphasis">記録を追加・削除</h2>
             <button type="button" aria-label="閉じる" :class="closeButton" @click="closeModal">
-              <div class="i-lucide:x" />
+              <IconLucideX />
             </button>
           </div>
         </template>
@@ -229,7 +231,7 @@
                 <span :class="sub">時間</span>
               </div>
               <button :class="deleteButton" title="記録を削除" @click="handleDelete(activity.id)">
-                <div class="i-lucide:trash-2" :class="deleteIcon" />
+                <IconLucideTrash2 :class="deleteIcon" />
               </button>
             </div>
           </div>

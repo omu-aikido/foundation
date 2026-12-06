@@ -17,8 +17,7 @@
             href="https://accounts.omu-aikido.com/user"
             target="_blank"
             rel="noopener noreferrer"
-            >こちら
-            <div class="i-lucide:square-arrow-out-up-right" :class="linkIcon" /> </a
+            >こちら <IconLucideSquareArrowOutUpRight :class="linkIcon" /> </a
           >&MediumSpace;から。
         </p>
       </div>
@@ -27,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+  import IconLucideSquareArrowOutUpRight from "~icons/lucide/square-arrow-out-up-right";
   import { computed } from "vue";
   import { css } from "styled-system/css";
   import { alert } from "styled-system/recipes";

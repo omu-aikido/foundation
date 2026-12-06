@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { iconMap } from "@/components/home/menuIcons";
   import ActivityForm from "@/components/record/ActivityForm.vue";
   import { ArkErrors } from "arktype";
   import hc from "@/lib/honoClient";
@@ -26,13 +27,6 @@
   const activityLoading = ref(false);
   const activityError = ref<string | null>(null);
   const activityFormResetKey = ref(0);
-  const iconMap = {
-    "clipboard-list": "i-lucide:clipboard-list",
-    user: "i-lucide:user",
-    settings: "i-lucide:settings",
-    calendar: "i-lucide:calendar",
-    "tool-case": "i-lucide:tool-case",
-  };
   // Queries
   const { data: profileData } = useQuery({
     queryKey: queryKeys.user.clerk.profile(),
@@ -305,7 +299,7 @@
             :class="['group', navItem, getNavItemClass(item.theme)]"
           >
             <div :class="[navIcon, getNavIconClass(item.theme)]">
-              <div :class="[iconMap[item.icon as keyof typeof iconMap], navGlyph]" />
+              <component :is="iconMap[item.icon as keyof typeof iconMap]" :class="navGlyph" />
             </div>
             <span :class="[navLabel, getNavLabelClass(item.theme)]">{{ item.title }}</span>
           </component>

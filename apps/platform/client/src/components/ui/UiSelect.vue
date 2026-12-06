@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import IconLucideCheck from "~icons/lucide/check";
+  import IconLucideChevronsUpDown from "~icons/lucide/chevrons-up-down";
   import { css } from "styled-system/css";
   import { computed, useAttrs, useId } from "vue";
   import {
@@ -148,7 +150,7 @@
       >
         <SelectValue :placeholder="props.placeholder" />
         <SelectIcon :class="chevron">
-          <span class="i-lucide:chevrons-up-down" :class="chevronIcon" aria-hidden="true" />
+          <IconLucideChevronsUpDown :class="chevronIcon" aria-hidden="true" />
         </SelectIcon>
       </SelectTrigger>
       <SelectPortal>
@@ -167,7 +169,7 @@
             >
               <SelectItemText>{{ option.label }}</SelectItemText>
               <SelectItemIndicator :class="indicator">
-                <span class="i-lucide:check" :class="checkIcon" aria-hidden="true" />
+                <IconLucideCheck :class="checkIcon" aria-hidden="true" />
               </SelectItemIndicator>
             </SelectItem>
           </SelectViewport>

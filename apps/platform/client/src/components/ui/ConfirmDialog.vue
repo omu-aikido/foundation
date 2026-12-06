@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import IconLucideTriangleAlert from "~icons/lucide/triangle-alert";
   import { css } from "styled-system/css";
   import { action, alert } from "styled-system/recipes";
 
@@ -64,7 +65,7 @@
   >
     <template #title>
       <h2 :class="heading" data-testid="confirm-title">
-        <span class="i-lucide:triangle-alert" :class="icon" />
+        <IconLucideTriangleAlert :class="icon" />
         {{ title }}
       </h2>
     </template>

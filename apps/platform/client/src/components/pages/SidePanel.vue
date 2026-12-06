@@ -1,4 +1,11 @@
 <script setup lang="ts">
+  import IconLucideCalendar from "~icons/lucide/calendar";
+  import IconLucideClipboardList from "~icons/lucide/clipboard-list";
+  import IconLucideLayoutDashboard from "~icons/lucide/layout-dashboard";
+  import IconLucideLogOut from "~icons/lucide/log-out";
+  import IconLucideMenu from "~icons/lucide/menu";
+  import IconLucidePanelRightClose from "~icons/lucide/panel-right-close";
+  import IconLucideToolCase from "~icons/lucide/tool-case";
   import { onBeforeUnmount, ref, useId } from "vue";
   import { RouterLink, useRoute } from "vue-router";
   import { Show, SignOutButton, UserAvatar } from "@clerk/vue";
@@ -146,7 +153,7 @@
     :aria-controls="dialogId"
     @click="openMenu"
   >
-    <div class="i-lucide:menu" />
+    <IconLucideMenu />
   </button>
 
   <dialog
@@ -166,7 +173,7 @@
 
     <div :class="drawerHeader">
       <button type="button" aria-label="メニューを閉じる" autofocus @click="closeMenu">
-        <div class="i-lucide:panel-right-close" />
+        <IconLucidePanelRightClose />
       </button>
     </div>
 
@@ -174,7 +181,7 @@
       <Show when="signed-in">
         <nav :class="nav">
           <RouterLink to="/" :class="navLink" :aria-current="current('/')" @click="closeMenu">
-            <div class="i-lucide:layout-dashboard" />
+            <IconLucideLayoutDashboard />
             トップ
           </RouterLink>
           <RouterLink
@@ -183,7 +190,7 @@
             :aria-current="current('/record')"
             @click="closeMenu"
           >
-            <div class="i-lucide:clipboard-list" />
+            <IconLucideClipboardList />
             活動記録
           </RouterLink>
           <RouterLink
@@ -203,7 +210,7 @@
             rel="noopener noreferrer"
             @click="closeMenu"
           >
-            <div class="i-lucide:calendar" />
+            <IconLucideCalendar />
             カレンダー ↗
           </a>
           <a
@@ -213,7 +220,7 @@
             rel="noopener noreferrer"
             @click="closeMenu"
           >
-            <div class="i-lucide:tool-case" />
+            <IconLucideToolCase />
             便利ツール ↗
           </a>
         </nav>
@@ -224,7 +231,7 @@
       <hr :class="divider" />
       <SignOutButton>
         <button type="button" :class="signOut">
-          <div class="i-lucide:log-out" />
+          <IconLucideLogOut />
           ログアウト
         </button>
       </SignOutButton>

@@ -1,7 +1,7 @@
 import { defineConfig } from "@pandacss/dev";
 import { preset } from "design-tokens/preset";
 
-import * as recipes from "./panda.recipes.ts";
+import { recipes } from "./panda.recipes.ts";
 
 // presetWind4 の oklch。platform の Uno クラスが使っていた段階だけ置く。
 const zinc50 = "oklch(98.5% 0 0)";
@@ -20,8 +20,26 @@ function modeColor(base: string, dark: string) {
 
 export default defineConfig({
   presets: ["@pandacss/preset-base", preset],
-  // Uno の preflight と並べている間は二重にしない。
-  preflight: false,
+  preflight: true,
+  // Uno の reset と Panda の preflight で描き方が違うところを戻す。site の panda.config.ts と同じ。
+  globalCss: {
+    "h1, h2, h3, h4, h5, h6": { textWrap: "wrap" },
+    "p, h1, h2, h3, h4, h5, h6": { overflowWrap: "normal" },
+    "html, :host": {
+      WebkitFontSmoothing: "auto",
+      MozOsxFontSmoothing: "auto",
+      // Uno の reset の既定フォント。Panda の preflight は ui-sans-serif から始まる。
+      fontFamily:
+        '[-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"]',
+    },
+    "::selection": { backgroundColor: "revert", color: "revert" },
+    "button, input, optgroup, select, textarea, ::file-selector-button": {
+      borderRadius: "0",
+      opacity: "1",
+    },
+    // presetIcons は要素に subtext の色を付け、マスクの div はブロックだった。
+    ".icon": { display: "block", color: "subtext" },
+  },
   strictTokens: true,
   strictPropertyValues: true,
   theme: {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import IconLucidePlus from "~icons/lucide/plus";
   import type { Activity } from "record-domain";
   import { computed } from "vue";
   import { css } from "styled-system/css";
@@ -159,7 +160,7 @@
 
       <div v-else :class="addHint">
         <span :class="addLabel">
-          <div class="i-lucide:plus" />
+          <IconLucidePlus />
           記録を追加
         </span>
       </div>

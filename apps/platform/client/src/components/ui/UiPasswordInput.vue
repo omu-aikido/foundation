@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import IconLucideEye from "~icons/lucide/eye";
+  import IconLucideEyeOff from "~icons/lucide/eye-off";
   import { css } from "styled-system/css";
   import { computed, ref } from "vue";
 
@@ -77,8 +79,8 @@
         :class="toggle"
         @click="isPasswordVisible = !isPasswordVisible"
       >
-        <span v-if="!isPasswordVisible" class="i-lucide:eye" :class="icon" aria-hidden="true" />
-        <span v-else class="i-lucide:eye-off" :class="icon" aria-hidden="true" />
+        <IconLucideEye v-if="!isPasswordVisible" :class="icon" aria-hidden="true" />
+        <IconLucideEyeOff v-else :class="icon" aria-hidden="true" />
       </button>
     </template>
   </UiInput>

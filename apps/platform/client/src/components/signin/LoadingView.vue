@@ -1,6 +1,6 @@
 <template>
   <div :class="screen">
-    <div class="i-lucide:loader-circle" :class="loader" aria-hidden />
+    <IconLucideLoaderCircle :class="loader" aria-hidden="true" />
   </div>
   <p :class="hint">
     画面が切り替わらない場合は
@@ -9,6 +9,7 @@
 </template>
 
 <script setup lang="ts">
+  import IconLucideLoaderCircle from "~icons/lucide/loader-circle";
   import { css } from "styled-system/css";
   import { RouterLink } from "vue-router";
 
