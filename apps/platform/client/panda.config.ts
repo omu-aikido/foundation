@@ -28,15 +28,23 @@ export default defineConfig({
     "html, :host": {
       WebkitFontSmoothing: "auto",
       MozOsxFontSmoothing: "auto",
-      // Uno の reset の既定フォント。Panda の preflight は ui-sans-serif から始まる。
+      // wind4 の reset の既定フォント。Panda の preflight は別の並び。
       fontFamily:
-        '[-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"]',
+        '[ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"]',
     },
     "::selection": { backgroundColor: "revert", color: "revert" },
     "button, input, optgroup, select, textarea, ::file-selector-button": {
       borderRadius: "0",
       opacity: "1",
     },
+    // index.html の body に付いていた bg-base。Panda は index.html を走査しない。
+    body: { bg: "base" },
+    // wind4 の reset の日付欄。無いと Chromium の既定の余白で date の input が 2px 高くなる。
+    "::-webkit-date-and-time-value": { minHeight: "[1lh]", textAlign: "inherit" },
+    "::-webkit-datetime-edit": { display: "inline-flex" },
+    "::-webkit-datetime-edit-fields-wrapper": { p: "0" },
+    "::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field":
+      { py: "0" },
     // presetIcons は要素に subtext の色を付け、マスクの div はブロックだった。
     ".icon": { display: "block", color: "subtext" },
   },
