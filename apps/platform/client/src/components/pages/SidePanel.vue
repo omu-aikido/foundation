@@ -2,6 +2,7 @@
   import { onBeforeUnmount, ref, useId } from "vue";
   import { RouterLink, useRoute } from "vue-router";
   import { Show, SignOutButton, UserAvatar } from "@clerk/vue";
+  import { css } from "styled-system/css";
 
   const route = useRoute();
   const dialogId = useId();
@@ -67,12 +68,79 @@
     acceptClose = false;
     if (dialogRef.value?.open) dialogRef.value.close();
   });
+
+  const menuButton = css({ w: "8", h: "8", m: "4" });
+  const dialog = css({
+    position: "fixed",
+    top: "0",
+    right: "0",
+    bottom: "0",
+    left: "auto",
+    w: "[min(100%, 20rem)]",
+    h: "full",
+    maxH: "full",
+    m: "0",
+    border: "none",
+    p: "0",
+    bg: "base",
+    color: "text",
+    opacity: "0.9",
+    "&:modal": { overscrollBehavior: "contain" },
+    _backdrop: {
+      overflow: "hidden",
+      overscrollBehavior: "contain",
+      bg: "black/50",
+      backdropFilter: "[blur(4px)]",
+    },
+    _motionSafe: {
+      transform: "translateX(100%)",
+      transitionProperty: "transform, overlay, display",
+      transitionDuration: "normal",
+      transitionTimingFunction: "[ease-in]",
+      transitionBehavior: "allow-discrete",
+      _backdrop: {
+        bg: "transparent",
+        transitionProperty: "background-color, overlay, display",
+        transitionDuration: "normal",
+        transitionTimingFunction: "[ease-in]",
+        transitionBehavior: "allow-discrete",
+      },
+      _open: {
+        transform: "translateX(0)",
+        transitionDuration: "slow",
+        transitionTimingFunction: "[ease-out]",
+        _backdrop: {
+          bg: "black/50",
+          transitionDuration: "slow",
+          transitionTimingFunction: "[ease-out]",
+        },
+        _starting: {
+          transform: "translateX(100%)",
+          _backdrop: { bg: "transparent" },
+        },
+      },
+    },
+  });
+  const hidden = css({ srOnly: true });
+  const drawerHeader = css({ mt: "4", mr: "4", display: "flex", justifyContent: "flex-end" });
+  const body = css({ mx: "5" });
+  const nav = css({ mt: "6", gap: "5", display: "flex", flexDirection: "column" });
+  const navLink = css({ display: "inline-flex", gap: "2", color: "text", alignItems: "center" });
+  const divider = css({ my: "5", mx: "2" });
+  const signOut = css({
+    gap: "2",
+    mx: "5",
+    color: "text",
+    display: "flex",
+    w: "full",
+    alignItems: "center",
+  });
 </script>
 
 <template>
   <button
     type="button"
-    class="w-8 h-8 m-4"
+    :class="menuButton"
     aria-label="メニューを開く"
     :aria-expanded="expanded ? 'true' : 'false'"
     :aria-controls="dialogId"
@@ -84,7 +152,7 @@
   <dialog
     :id="dialogId"
     ref="dialogRef"
-    class="side-panel-dialog"
+    :class="dialog"
     closedby="any"
     :aria-labelledby="titleId"
     :aria-describedby="descriptionId"
@@ -93,36 +161,25 @@
     @pointerdown="onPointerDown"
     @pointerup="onPointerUp"
   >
-    <h2 :id="titleId" class="sr-only">サイドメニュー</h2>
-    <p :id="descriptionId" class="sr-only">メニューを開いてページを移動できます</p>
+    <h2 :id="titleId" :class="hidden">サイドメニュー</h2>
+    <p :id="descriptionId" :class="hidden">メニューを開いてページを移動できます</p>
 
-    <div class="drawer-header mt-4 mr-4 flex justify-end">
-      <button
-        type="button"
-        class="close-btn"
-        aria-label="メニューを閉じる"
-        autofocus
-        @click="closeMenu"
-      >
+    <div :class="drawerHeader">
+      <button type="button" aria-label="メニューを閉じる" autofocus @click="closeMenu">
         <div class="i-lucide:panel-right-close" />
       </button>
     </div>
 
-    <div class="mx-5">
+    <div :class="body">
       <Show when="signed-in">
-        <nav class="mt-6 gap-5 flex flex-col">
-          <RouterLink
-            to="/"
-            class="flex-inline gap-2 text items-center"
-            :aria-current="current('/')"
-            @click="closeMenu"
-          >
+        <nav :class="nav">
+          <RouterLink to="/" :class="navLink" :aria-current="current('/')" @click="closeMenu">
             <div class="i-lucide:layout-dashboard" />
             トップ
           </RouterLink>
           <RouterLink
             to="/record"
-            class="flex-inline gap-2 text items-center"
+            :class="navLink"
             :aria-current="current('/record')"
             @click="closeMenu"
           >
@@ -131,7 +188,7 @@
           </RouterLink>
           <RouterLink
             to="/account"
-            class="flex-inline gap-2 text items-center"
+            :class="navLink"
             :aria-current="current('/account')"
             @click="closeMenu"
           >
@@ -141,7 +198,7 @@
           <hr />
           <a
             href="https://omu-aikido.com/calendar"
-            class="flex-inline gap-2 text items-center"
+            :class="navLink"
             target="_blank"
             rel="noopener noreferrer"
             @click="closeMenu"
@@ -151,7 +208,7 @@
           </a>
           <a
             href="https://omu-aikido.com/apps"
-            class="flex-inline gap-2 text items-center"
+            :class="navLink"
             target="_blank"
             rel="noopener noreferrer"
             @click="closeMenu"
@@ -164,9 +221,9 @@
     </div>
 
     <Show when="signed-in">
-      <hr class="my-5 mx-2" />
+      <hr :class="divider" />
       <SignOutButton>
-        <button type="button" class="gap-2 mx-5 text flex w-full items-center">
+        <button type="button" :class="signOut">
           <div class="i-lucide:log-out" />
           ログアウト
         </button>
@@ -174,70 +231,3 @@
     </Show>
   </dialog>
 </template>
-
-<style scoped>
-  .side-panel-dialog {
-    position: fixed;
-    inset: 0 0 0 auto;
-    width: min(100%, 20rem);
-    height: 100%;
-    max-height: 100%;
-    margin: 0;
-    border: none;
-    padding: 0;
-    background: var(--color-base);
-    color: var(--color-text);
-    opacity: 0.9;
-  }
-
-  .side-panel-dialog:modal {
-    overscroll-behavior: contain;
-  }
-
-  .side-panel-dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    background: rgb(0 0 0 / 50%);
-    backdrop-filter: blur(4px);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .side-panel-dialog {
-      transform: translateX(100%);
-      transition-property: transform, overlay, display;
-      transition-duration: 200ms;
-      transition-timing-function: ease-in;
-      transition-behavior: allow-discrete;
-    }
-
-    .side-panel-dialog[open] {
-      transform: translateX(0);
-      transition-duration: 300ms;
-      transition-timing-function: ease-out;
-    }
-
-    .side-panel-dialog::backdrop {
-      background: transparent;
-      transition-property: background-color, overlay, display;
-      transition-duration: 200ms;
-      transition-timing-function: ease-in;
-      transition-behavior: allow-discrete;
-    }
-
-    .side-panel-dialog[open]::backdrop {
-      background: rgb(0 0 0 / 50%);
-      transition-duration: 300ms;
-      transition-timing-function: ease-out;
-    }
-
-    @starting-style {
-      .side-panel-dialog[open] {
-        transform: translateX(100%);
-      }
-
-      .side-panel-dialog[open]::backdrop {
-        background: transparent;
-      }
-    }
-  }
-</style>

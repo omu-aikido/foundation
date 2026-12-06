@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed } from "vue";
   import type { PracticeCountData } from "record-domain";
+  import { css } from "styled-system/css";
+  import { panel } from "styled-system/recipes";
   import UiStatus from "@/components/ui/UiStatus.vue";
   import { buildPromotionProgressFromPracticeCount, translateGrade } from "record-domain";
 
@@ -78,35 +80,86 @@
     const commentIndex = Math.min(11, Math.floor((progressPercentage.value / 100) * 12));
     return progressComments[commentIndex];
   });
+
+  const root = css({ w: "full" });
+  const errorStatus = css({ py: "8", textAlign: "center" });
+  const errorText = css({ fontSize: "sm", lineHeight: "sm", color: "red.500" });
+  const details = [panel(), css({ userSelect: "none" })];
+  const summary = css({
+    borderRadius: "lg",
+    cursor: "pointer",
+    listStyleType: "none",
+    "&::-webkit-details-marker": { display: "none" },
+  });
+  const summaryBody = css({
+    display: "flex",
+    w: "full",
+    cursor: "pointer",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+  });
+  const headline = css({
+    transitionProperty: "all",
+    transitionTimingFunction: "default",
+    transitionDuration: "normal",
+  });
+  const headlineLoading = css({
+    bg: "overlay.1",
+    borderRadius: "sm",
+    display: "flex",
+    justifyContent: "center",
+    minW: "[120px]",
+  });
+  const headlineLoaded = css({ fontSize: "lg", lineHeight: "lg" });
+  const headlineText = css({
+    transitionProperty: "opacity",
+    transitionTimingFunction: "default",
+    transitionDuration: "normal",
+  });
+  const invisible = css({ visibility: "hidden" });
+  const visible = css({ visibility: "visible" });
+  const remaining = css({ color: "text", fontWeight: "bold", fontSize: "3xl", lineHeight: "3xl" });
+  const progress = css({ maxW: "96", py: "4", w: "full" });
+  const track = css({ borderRadius: "md", h: "2" });
+  const trackLoading = css({ bg: "overlay.0" });
+  const trackLoaded = css({ bg: "surface.1" });
+  const bar = css({ borderRadius: "md", bg: "text", h: "full", maxW: "full" });
+  const detail = css({
+    p: "4",
+    borderColor: "overlay.1",
+    borderTopWidth: "1px",
+    borderTopStyle: "solid",
+  });
+  const comments = css({ "& > :not(:last-child)": { marginBlockEnd: "3" } });
+  const comment = css({ color: "text" });
+  const bold = css({ fontWeight: "bold" });
+  const spaced = css({ mt: "2" });
+  const achieved = css({ color: "green.500", fontWeight: "medium" });
+  const note = css({ fontSize: "xs", lineHeight: "xs", color: "subtext", mt: "1" });
 </script>
 
 <template>
-  <div class="w-full" data-testid="practice-count-graph">
-    <UiStatus v-if="error" status="error" class="py-8 text-center">
-      <div class="text-sm text-red-500">エラー: {{ error }}</div>
+  <div :class="root" data-testid="practice-count-graph">
+    <UiStatus v-if="error" status="error" :class="errorStatus">
+      <div :class="errorText">エラー: {{ error }}</div>
     </UiStatus>
 
-    <details v-else class="card select-none">
-      <summary class="rounded-lg cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-        <div class="flex w-full cursor-pointer flex-col items-center justify-center">
-          <div
-            class="transition-all duration-200"
-            :class="[loading ? 'bg-overlay1 rounded flex justify-center min-w-[120px]' : 'text-lg']"
-          >
-            <span
-              class="transition-opacity duration-200"
-              :class="loading ? 'invisible' : 'visible'"
-            >
+    <details v-else :class="details">
+      <summary :class="summary">
+        <div :class="summaryBody">
+          <div :class="[headline, loading ? headlineLoading : headlineLoaded]">
+            <span :class="[headlineText, loading ? invisible : visible]">
               {{ translateGrade(targetGrade) }}{{ promotionType }}まで
-              <span class="text font-bold text-3xl">{{ needToNextGrade }}</span>
+              <span :class="remaining">{{ needToNextGrade }}</span>
               日
             </span>
           </div>
 
-          <div class="max-w-96 py-4 w-full">
-            <div class="rounded-md h-2" :class="loading ? 'bg-overlay0' : 'bg-surface1'">
+          <div :class="progress">
+            <div :class="[track, loading ? trackLoading : trackLoaded]">
               <div
-                class="rounded-md bg-text h-full max-w-full"
+                :class="bar"
                 :style="{ width: loading ? '0%' : `${progressPercentage}%` }"
                 :data-testid="!loading ? 'progress-bar' : undefined"
               />
@@ -115,20 +168,19 @@
         </div>
       </summary>
 
-      <div v-if="practiceData && !loading" class="p-4 border-overlay1 border-t">
-        <div class="space-y-3">
-          <p class="text">{{ progressComment }}</p>
+      <div v-if="practiceData && !loading" :class="detail">
+        <div :class="comments">
+          <p :class="comment">{{ progressComment }}</p>
           <p>
-            目標の<span class="font-bold">{{ translateGrade(targetGrade) }}</span
+            目標の<span :class="bold">{{ translateGrade(targetGrade) }}</span
             >への{{ promotionType }}まで
-            <span class="font-bold">{{ requiredCount }}日分</span>の稽古が必要です。
+            <span :class="bold">{{ requiredCount }}日分</span>の稽古が必要です。
           </p>
-          <p class="mt-2">
-            現在、<span class="text-green-500 font-medium"
-              >{{ promotionProgress?.current ?? 0 }}日</span
+          <p :class="spaced">
+            現在、<span :class="achieved">{{ promotionProgress?.current ?? 0 }}日</span
             >達成しています。
           </p>
-          <p class="text-xs text-subtext mt-1">※ 1.5時間の稽古を1日分として換算</p>
+          <p :class="note">※ 1.5時間の稽古を1日分として換算</p>
         </div>
       </div>
     </details>
