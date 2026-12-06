@@ -4,6 +4,12 @@ import { presetWind4 } from "unocss/preset-wind4";
 import { defineConfig, transformerDirectives, transformerVariantGroup } from "unocss";
 
 export default defineConfig({
+  // reset はレイヤー外だと、詳細度に関係なく Panda の `@layer utilities` に勝つ。
+  outputToCssLayers: {
+    cssLayerName(layer) {
+      return layer === "base" ? "reset" : null;
+    },
+  },
   presets: [
     presetAttributify({
       prefix: "uno-",

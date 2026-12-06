@@ -2,6 +2,7 @@ import { clerkPlugin } from "@clerk/vue";
 import { createApp } from "vue";
 import { QueryClient, VueQueryPlugin } from "@tanstack/vue-query";
 
+import "./assets/panda.css";
 import "./assets/main.css";
 import "virtual:uno.css";
 

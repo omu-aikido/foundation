@@ -26,6 +26,7 @@
         "@tanstack/vue-query": "5.108.4",
         "arktype": "3.0.2",
         "date-fns": "4.4.0",
+        "design-tokens": "workspace:*",
         "hono": "4.13.23",
         "record-domain": "workspace:*",
         "reka-ui": "2.12.0",
@@ -34,6 +35,8 @@
         "vue-router": "5.6.1",
       },
       "devDependencies": {
+        "@pandacss/dev": "2.6.0",
+        "@pandacss/preset-base": "2.6.0",
         "@tanstack/vue-query-devtools": "6.4.7",
         "@types/bun": "1.4.5",
         "@types/node": "26.6.11",

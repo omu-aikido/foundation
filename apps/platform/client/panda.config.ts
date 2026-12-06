@@ -1,0 +1,126 @@
+import { defineConfig } from "@pandacss/dev";
+import { preset } from "design-tokens/preset";
+
+// presetWind4 の oklch。platform の Uno クラスが使っていた段階だけ置く。
+const zinc50 = "oklch(98.5% 0 0)";
+const zinc100 = "oklch(96.7% 0.001 286.375)";
+const zinc200 = "oklch(92% 0.004 286.32)";
+const zinc300 = "oklch(87.1% 0.006 286.286)";
+const zinc600 = "oklch(44.2% 0.017 285.786)";
+const zinc700 = "oklch(37% 0.013 285.805)";
+const zinc800 = "oklch(27.4% 0.006 286.033)";
+const zinc900 = "oklch(21% 0.006 285.885)";
+const zinc950 = "oklch(14.1% 0.005 285.823)";
+
+function modeColor(base: string, dark: string) {
+  return { value: { base, _dark: dark } };
+}
+
+export default defineConfig({
+  presets: ["@pandacss/preset-base", preset],
+  // Uno の preflight と並べている間は二重にしない。
+  preflight: false,
+  strictTokens: true,
+  strictPropertyValues: true,
+  theme: {
+    extend: {
+      tokens: {
+        // Uno の theme.colors と、クラスで直接書いていた Tailwind の色。
+        colors: {
+          white: { value: "#fff" },
+          black: { value: "#000" },
+          red: {
+            50: { value: "oklch(97.1% 0.013 17.38)" },
+            500: { value: "oklch(63.7% 0.237 25.331)" },
+            600: { value: "oklch(57.7% 0.245 27.325)" },
+            900: { value: "oklch(39.6% 0.141 25.723)" },
+          },
+          blue: {
+            50: { value: "oklch(97% 0.014 254.604)" },
+            500: { value: "oklch(62.3% 0.214 259.815)" },
+            600: { value: "oklch(54.6% 0.245 262.881)" },
+            700: { value: "oklch(48.8% 0.243 264.376)" },
+          },
+          green: { 500: { value: "oklch(72.3% 0.219 149.579)" } },
+          yellow: {
+            400: { value: "oklch(85.2% 0.199 91.936)" },
+            500: { value: "oklch(79.5% 0.184 86.047)" },
+          },
+          amber: {
+            500: { value: "oklch(76.9% 0.188 70.08)" },
+            700: { value: "oklch(55.5% 0.163 48.998)" },
+          },
+          indigo: { 500: { value: "oklch(58.5% 0.233 277.117)" } },
+          slate: { 400: { value: "oklch(70.4% 0.04 256.788)" } },
+          orange: { 400: { value: "oklch(75% 0.183 55.934)" } },
+          // Discord のブランド色。
+          discord: { value: "#5865f2" },
+          discordHover: { value: "#4752c4" },
+          rank: {
+            1: { value: "#facc15" },
+            2: { value: "#94a3b8" },
+            3: { value: "#fb923c" },
+          },
+        },
+        sizes: {
+          14: { value: "3.5rem" },
+          60: { value: "15rem" },
+          72: { value: "18rem" },
+          96: { value: "24rem" },
+          md: { value: "28rem" },
+          lg: { value: "32rem" },
+          "7xl": { value: "80rem" },
+          "1/3": { value: "33.3333333333%" },
+          screen: { value: "100vh" },
+          "50dvh": { value: "50dvh" },
+        },
+        // wind4 の rounded-md。preset の md は wind4 の `rounded`（0.25rem）。platform の `rounded` は sm で書く。
+        radii: {
+          md: { value: "0.375rem" },
+        },
+        zIndex: {
+          20: { value: "20" },
+          60: { value: "60" },
+        },
+        durations: {
+          fast: { value: "150ms" },
+          normal: { value: "200ms" },
+          slow: { value: "300ms" },
+          500: { value: "500ms" },
+        },
+        easings: {
+          // --transition-* の cubic-bezier。wind4 の既定の ease と同じ。
+          default: { value: "cubic-bezier(0.4, 0, 0.2, 1)" },
+          in: { value: "cubic-bezier(0.4, 0, 1, 1)" },
+          out: { value: "cubic-bezier(0, 0, 0.2, 1)" },
+        },
+        animations: {
+          pulse: { value: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" },
+        },
+      },
+      // main.css の --color-*。site の design-tokens と値が違うので、見た目を変えないよう別名で置く。
+      semanticTokens: {
+        colors: {
+          base: modeColor(zinc50, zinc950),
+          surface: {
+            0: modeColor("#fff", zinc900),
+            1: modeColor(zinc100, zinc800),
+          },
+          overlay: {
+            0: modeColor(zinc200, zinc700),
+            1: modeColor(zinc300, zinc600),
+          },
+          subtext: modeColor(zinc600, zinc300),
+          text: modeColor(zinc900, zinc50),
+        },
+      },
+      keyframes: {
+        pulse: { "50%": { opacity: "0.5" } },
+      },
+    },
+  },
+  importMap: "styled-system",
+  include: ["./src/**/*.{vue,ts}"],
+  exclude: [],
+  outdir: "styled-system",
+});
