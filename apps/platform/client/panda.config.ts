@@ -1,6 +1,8 @@
 import { defineConfig } from "@pandacss/dev";
 import { preset } from "design-tokens/preset";
 
+import * as recipes from "./panda.recipes.ts";
+
 // presetWind4 の oklch。platform の Uno クラスが使っていた段階だけ置く。
 const zinc50 = "oklch(98.5% 0 0)";
 const zinc100 = "oklch(96.7% 0.001 286.375)";
@@ -94,6 +96,13 @@ export default defineConfig({
           in: { value: "cubic-bezier(0.4, 0, 1, 1)" },
           out: { value: "cubic-bezier(0, 0, 0.2, 1)" },
         },
+        // ring-2。blue-500 と、input-base の blue-500/50。
+        shadows: {
+          focusRing: { value: "0 0 0 2px {colors.blue.500}" },
+          focusRingSoft: {
+            value: "0 0 0 2px color-mix(in oklab, {colors.blue.500} 50%, transparent)",
+          },
+        },
         animations: {
           pulse: { value: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" },
         },
@@ -114,6 +123,14 @@ export default defineConfig({
           text: modeColor(zinc900, zinc50),
         },
       },
+      // wind4 の text-sm などは line-height も付ける。heading-1 / heading-2 / form-label / text-sub。
+      textStyles: {
+        heading1: { value: { fontSize: "2xl", lineHeight: "2xl", fontWeight: "bold" } },
+        heading2: { value: { fontSize: "xl", lineHeight: "xl", fontWeight: "bold" } },
+        label: { value: { fontSize: "sm", lineHeight: "sm", fontWeight: "medium" } },
+        sub: { value: { fontSize: "sm", lineHeight: "sm" } },
+      },
+      recipes,
       keyframes: {
         pulse: { "50%": { opacity: "0.5" } },
       },
