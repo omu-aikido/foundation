@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { css } from "styled-system/css";
   import { computed, useAttrs, useId } from "vue";
   import {
     SelectContent,
@@ -56,13 +57,79 @@
   defineOptions({
     inheritAttrs: false,
   });
+
+  const wrapper = css({ display: "flex", flexDirection: "column", gap: "1.5", w: "full" });
+  const label = css({ textStyle: "label", color: "subtext" });
+  const requiredMark = css({ ml: "0.5", color: "red.500" });
+  const trigger = css({
+    position: "relative",
+    w: "full",
+    cursor: "default",
+    borderRadius: "md",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    bg: "surface.0",
+    pl: "3",
+    pr: "10",
+    py: "2",
+    color: "text",
+    textAlign: "left",
+    _focus: { outlineStyle: "none" },
+    _disabled: { cursor: "not-allowed", opacity: "0.5", bg: "overlay.1" },
+  });
+  const validTrigger = css({ borderColor: "overlay.0", _focus: { boxShadow: "focusRing" } });
+  const invalidTrigger = css({
+    borderColor: "red.500/50",
+    _focus: {
+      borderColor: "red.500",
+      boxShadow: "[0 0 0 2px color-mix(in oklab, {colors.red.500} 50%, transparent)]",
+    },
+  });
+  const chevron = css({
+    position: "absolute",
+    insetBlock: "0",
+    right: "0",
+    display: "flex",
+    alignItems: "center",
+    pr: "2",
+    pointerEvents: "none",
+  });
+  const chevronIcon = css({ w: "4", h: "4", color: "subtext" });
+  const content = css({
+    zIndex: "60",
+    maxH: "60",
+    overflow: "hidden",
+    borderRadius: "md",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "overlay.0",
+    bg: "surface.0",
+    p: "1",
+    boxShadow: "md",
+  });
+  const item = css({
+    position: "relative",
+    display: "flex",
+    alignItems: "center",
+    py: "2",
+    pl: "4",
+    pr: "10",
+    color: "text",
+    cursor: "default",
+    userSelect: "none",
+    outlineStyle: "none",
+    "&[data-state=checked]": { color: "blue.500" },
+  });
+  const indicator = css({ position: "absolute", right: "0", pr: "4" });
+  const checkIcon = css({ w: "4", h: "4", color: "blue.500" });
+  const errorText = css({ fontSize: "sm", lineHeight: "sm", color: "red.500" });
 </script>
 
 <template>
-  <div class="gap-1.5 flex w-full flex-col">
-    <label v-if="props.label" :for="selectId" class="form-label">
+  <div :class="wrapper">
+    <label v-if="props.label" :for="selectId" :class="label">
       {{ props.label }}
-      <span v-if="props.required" class="text-red-500 ml-0.5">*</span>
+      <span v-if="props.required" :class="requiredMark">*</span>
     </label>
 
     <SelectRoot
@@ -77,21 +144,18 @@
         :id="selectId"
         :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy"
-        :class="[
-          'rounded-md bg-surface0 border-overlay0 px-3 py-2 pr-10 text text focus:ring-blue-500 relative w-full cursor-default border text-left focus:ring-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-overlay1',
-          props.error ? 'border-red-500/50 focus:ring-red-500/50 focus:border-red-500' : '',
-        ]"
+        :class="[trigger, props.error ? invalidTrigger : validTrigger]"
       >
         <SelectValue :placeholder="props.placeholder" />
-        <SelectIcon class="inset-y-0 right-0 pr-2 pointer-events-none absolute flex items-center">
-          <span class="i-lucide:chevrons-up-down w-4 h-4 text-subtext" aria-hidden="true" />
+        <SelectIcon :class="chevron">
+          <span class="i-lucide:chevrons-up-down" :class="chevronIcon" aria-hidden="true" />
         </SelectIcon>
       </SelectTrigger>
       <SelectPortal>
         <SelectContent
           position="popper"
           :side-offset="4"
-          class="max-h-60 rounded-md bg-surface0 p-1 shadow-md border-overlay0 z-60 overflow-hidden border"
+          :class="content"
           :style="{ width: 'var(--reka-select-trigger-width)' }"
         >
           <SelectViewport>
@@ -99,11 +163,11 @@
               v-for="option in props.options"
               :key="option.value"
               :value="option.value"
-              class="py-2 px-4 pr-10 text data-[highlighted]:bg-overlay data-[state=checked]:text-blue-500 relative flex cursor-default items-center select-none outline-none"
+              :class="item"
             >
               <SelectItemText>{{ option.label }}</SelectItemText>
-              <SelectItemIndicator class="right-0 pr-4 absolute">
-                <span class="i-lucide:check h-4 w-4 text-blue-500" aria-hidden="true" />
+              <SelectItemIndicator :class="indicator">
+                <span class="i-lucide:check" :class="checkIcon" aria-hidden="true" />
               </SelectItemIndicator>
             </SelectItem>
           </SelectViewport>
@@ -111,7 +175,7 @@
       </SelectPortal>
     </SelectRoot>
 
-    <p v-if="props.error" :id="errorId" class="text-sm text-red-500" role="alert">
+    <p v-if="props.error" :id="errorId" :class="errorText" role="alert">
       {{ props.error }}
     </p>
   </div>

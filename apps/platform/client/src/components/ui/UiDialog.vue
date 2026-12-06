@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { css } from "styled-system/css";
   import { onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
   interface Props {
@@ -81,13 +82,31 @@
     acceptClose = false;
     if (dialogRef.value?.open) dialogRef.value.close();
   });
+
+  const frame = css({
+    w: "[calc(100% - 2rem)]",
+    "&:modal": {
+      // preflight の margin:0 が UA の inset:0 + margin:auto 中央寄せを潰すので明示する
+      inset: "0",
+      m: "auto",
+      overscrollBehavior: "contain",
+    },
+    _backdrop: {
+      overflow: "hidden",
+      overscrollBehavior: "contain",
+      bg: "black/50",
+      backdropFilter: "[blur(4px)]",
+    },
+  });
+  const heading = css({ fontSize: "lg", lineHeight: "lg", fontWeight: "bold", color: "text" });
+  const descriptionText = css({ mt: "2", textStyle: "sub", color: "subtext" });
 </script>
 
 <template>
   <dialog
     ref="dialogRef"
     closedby="any"
-    :class="['w-[calc(100%-2rem)]', contentClass]"
+    :class="[frame, contentClass]"
     :aria-labelledby="titleId"
     :aria-describedby="description ? descriptionId : undefined"
     :data-testid="testId"
@@ -98,30 +117,14 @@
   >
     <div :id="titleId">
       <slot name="title">
-        <h2 class="text-lg font-bold text">{{ title }}</h2>
+        <h2 :class="heading">{{ title }}</h2>
       </slot>
     </div>
     <div v-if="description" :id="descriptionId">
       <slot name="description">
-        <p class="mt-2 text-sub">{{ description }}</p>
+        <p :class="descriptionText">{{ description }}</p>
       </slot>
     </div>
     <slot />
   </dialog>
 </template>
-
-<style scoped>
-  dialog:modal {
-    /* preflight の margin:0 が UA の inset:0 + margin:auto 中央寄せを潰すので明示する */
-    inset: 0;
-    margin: auto;
-    overscroll-behavior: contain;
-  }
-
-  dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    background: rgb(0 0 0 / 50%);
-    backdrop-filter: blur(4px);
-  }
-</style>

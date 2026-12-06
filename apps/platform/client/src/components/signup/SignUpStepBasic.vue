@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="stack">
+  <div ref="root" :class="stack">
     <Input
       id="email"
       name="email"
@@ -27,10 +27,10 @@
       @update:model-value="onUpdate('newPassword', $event ?? '')"
     />
 
-    <div class="pt-2 flex justify-end">
+    <div :class="actions">
       <button
         type="button"
-        class="btn-primary"
+        :class="nextButton"
         :disabled="isSignUpCreated"
         @click="handleNextClick"
       >
@@ -41,6 +41,8 @@
 </template>
 
 <script setup lang="ts">
+  import { css } from "styled-system/css";
+  import { action } from "styled-system/recipes";
   import Input from "@/components/ui/UiInput.vue";
   import PasswordInput from "@/components/ui/UiPasswordInput.vue";
   import { nextTick, ref } from "vue";
@@ -56,6 +58,9 @@
     (e: "update:formValue", key: keyof useSignUpForm.SignUpFormData, value: string | number): void;
   }>();
   const root = ref<HTMLElement | null>(null);
+  const stack = css({ display: "flex", flexDirection: "column", gap: "4" });
+  const actions = css({ display: "flex", justifyContent: "flex-end", pt: "2" });
+  const nextButton = action({ tone: "primary" });
   const onUpdate = (key: keyof useSignUpForm.SignUpFormData, value: string | number) => {
     emit("update:formValue", key, value);
   };

@@ -1,6 +1,6 @@
 <template>
-  <div class="stack">
-    <div class="gap-4 grid grid-cols-2">
+  <div :class="stack">
+    <div :class="columns">
       <Input
         id="lastName"
         name="lastName"
@@ -38,11 +38,11 @@
       @update:model-value="onUpdate('username', $event ?? '')"
     />
 
-    <div class="pt-2 flex justify-between">
-      <button type="button" class="btn-secondary" :disabled="isSignUpCreated" @click="prevStep">
+    <div :class="actions">
+      <button type="button" :class="backButton" :disabled="isSignUpCreated" @click="prevStep">
         戻る
       </button>
-      <button type="button" class="btn-primary" :disabled="isSignUpCreated" @click="handleNext">
+      <button type="button" :class="nextButton" :disabled="isSignUpCreated" @click="handleNext">
         次へ
       </button>
     </div>
@@ -50,6 +50,8 @@
 </template>
 
 <script setup lang="ts">
+  import { css } from "styled-system/css";
+  import { action } from "styled-system/recipes";
   import Input from "@/components/ui/UiInput.vue";
   import type { FormErrors, SignUpFormData } from "@/composable/useSignUpForm";
 
@@ -66,4 +68,14 @@
   const onUpdate = (key: keyof SignUpFormData, value: string | number) => {
     emit("update:formValue", key, value);
   };
+
+  const stack = css({ display: "flex", flexDirection: "column", gap: "4" });
+  const columns = css({
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "4",
+  });
+  const actions = css({ display: "flex", justifyContent: "space-between", pt: "2" });
+  const backButton = action({ tone: "secondary" });
+  const nextButton = action({ tone: "primary" });
 </script>

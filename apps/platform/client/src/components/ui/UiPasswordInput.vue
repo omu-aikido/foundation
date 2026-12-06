@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { css } from "styled-system/css";
   import { computed, ref } from "vue";
 
   import UiInput from "./UiInput.vue";
@@ -33,6 +34,25 @@
   defineOptions({
     inheritAttrs: false,
   });
+
+  const toggle = css({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    p: "0",
+    color: "subtext",
+    bg: "transparent",
+    borderStyle: "none",
+    cursor: "pointer",
+    pointerEvents: "auto",
+    transitionProperty:
+      "color, background-color, border-color, text-decoration-color, fill, stroke",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+    _hover: { color: "text" },
+    _disabled: { cursor: "not-allowed", opacity: "0.5" },
+  });
+  const icon = css({ w: "5", h: "5" });
 </script>
 
 <template>
@@ -54,11 +74,11 @@
         :disabled="props.disabled"
         :aria-label="toggleLabel"
         :aria-pressed="isPasswordVisible"
-        class="text-subtext p-0 hover:text pointer-events-auto flex cursor-pointer items-center justify-center border-none bg-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        :class="toggle"
         @click="isPasswordVisible = !isPasswordVisible"
       >
-        <span v-if="!isPasswordVisible" class="i-lucide:eye sq-5" aria-hidden="true" />
-        <span v-else class="i-lucide:eye-off sq-5" aria-hidden="true" />
+        <span v-if="!isPasswordVisible" class="i-lucide:eye" :class="icon" aria-hidden="true" />
+        <span v-else class="i-lucide:eye-off" :class="icon" aria-hidden="true" />
       </button>
     </template>
   </UiInput>
