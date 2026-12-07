@@ -5,7 +5,13 @@ const updateUserMetadataMock = mock(async (_userId: string, payload: Record<stri
   id: "member-user",
   publicMetadata: payload.publicMetadata,
 }));
-const updateUserMock = mock(async () => undefined);
+const updateUserMock = mock(async (_userId: string, payload: Record<string, unknown>) => ({
+  id: "member-user",
+  username: payload.username,
+  firstName: payload.firstName,
+  lastName: payload.lastName,
+  imageUrl: "https://img.example/avatar.png",
+}));
 const updateUserProfileImageMock = mock(async () => undefined);
 
 const clerkUsers = {
@@ -190,9 +196,28 @@ describe("PATCH /profile", () => {
 
 describe("PATCH /clerk/account", () => {
   beforeEach(() => {
+    clerkUsers.getUser.mockClear();
     updateUserMock.mockClear();
     updateUserProfileImageMock.mockClear();
     accountLimitCalls.length = 0;
+  });
+
+  test("returns the user Clerk returns from the update", async () => {
+    const body = new FormData();
+    body.set("firstName", "Aiko");
+    body.set("lastName", "Do");
+
+    const res = await clerk.request("http://localhost/account", { method: "PATCH", body }, testEnv);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      userId: "member-user",
+      username: "",
+      firstName: "Aiko",
+      lastName: "Do",
+      imageUrl: "https://img.example/avatar.png",
+    });
+    expect(clerkUsers.getUser).not.toHaveBeenCalled();
   });
 
   test("rejects a multipart image and never proxies it to Clerk's Backend API", async () => {
