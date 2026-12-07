@@ -38,11 +38,13 @@ export function renderRandoriPcmWav(
   const samples = new Int16Array(buffer, 44, frameCount);
 
   writeCue(samples, createRandoriBellPcm("start", sampleRate), 0);
+  const change = createRandoriBellPcm("change", sampleRate);
   let cursor = 0;
   for (let index = 0; index < durations.length; index += 1) {
     cursor += Math.max(0, durations[index] ?? 0);
-    const cue = index === durations.length - 1 ? "finish" : "change";
-    writeCue(samples, createRandoriBellPcm(cue, sampleRate), Math.round(cursor * sampleRate));
+    const cue =
+      index === durations.length - 1 ? createRandoriBellPcm("finish", sampleRate) : change;
+    writeCue(samples, cue, Math.round(cursor * sampleRate));
   }
 
   writeWavHeader(new DataView(buffer), frameCount, sampleRate);
