@@ -1,10 +1,6 @@
-export {
-  AccountMetadata,
-  AccountInfo,
-  formatDateSlash,
-  isProfileComplete,
-  type AccountMetadataType,
-} from "./src/account";
+export { AccountMetadata, AccountInfo, type AccountMetadataType } from "./src/account";
+
+export { formatDateSlash, isProfileComplete } from "./src/profile";
 
 export {
   AdminNormSummary,
