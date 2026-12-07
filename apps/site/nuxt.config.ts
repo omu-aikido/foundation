@@ -96,6 +96,7 @@ export default defineNuxtConfig({
       cors: false,
       headers: { "Cache-Control": "no-store" },
     },
+    "/": { noScripts: true },
     "/404": { noScripts: true },
     "/about": { noScripts: true },
     "/about/aikido": { noScripts: true },

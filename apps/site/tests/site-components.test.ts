@@ -132,11 +132,6 @@ function requireNode(node: HostNode | undefined, label: string): HostNode {
   return node;
 }
 
-function className(node: HostNode | undefined): string {
-  const value = node?.props.class;
-  return typeof value === "string" ? value : "";
-}
-
 it("associates FormInput errors with the matching input and textarea", async () => {
   const input = await renderComponent("FormInput.vue", {
     id: "email",
@@ -506,94 +501,74 @@ it("recovers from a script error with a new script URL and renders once when the
   }
 });
 
-it("mounts on the first slideshow image, navigates on click, and starts no interval", async () => {
-  const originalSetInterval = globalThis.setInterval;
-  const intervals: unknown[] = [];
-  globalThis.setInterval = ((...args: unknown[]) => {
-    intervals.push(args);
-    return 0 as unknown as ReturnType<typeof setInterval>;
-  }) as unknown as typeof setInterval;
+it("renders the slideshow as radio-driven slides without scripts", async () => {
   const { root, renderer } = createHost();
   const app = renderer.createApp(await compileComponent("HomeSlideshow.vue"));
   try {
     app.mount(root);
-    const first = findNode(
-      root,
-      (node) => node.tag === "img" && node.props.alt === "2025年度集合写真",
+    const first = requireNode(
+      findNode(root, (node) => node.tag === "img" && node.props.alt === "2025年度集合写真"),
+      "first slideshow image",
     );
-    expect(first).toBeDefined();
-    expect(first?.props.loading).toBe("eager");
-    expect(first?.props.fetchpriority).toBe("high");
-    expect(first?.props.width).toBe(1280);
-    expect(first?.props.height).toBe(696);
-    const frame = first?.parent?.parent?.parent;
+    expect(first.props.loading).toBe("eager");
+    expect(first.props.fetchpriority).toBe("high");
+    expect(first.props.width).toBe(1280);
+    expect(first.props.height).toBe(696);
+    const firstSlide = first.parent?.parent;
+    const frame = firstSlide?.parent;
     expect(frame?.props.role).toBe("region");
     expect(frame?.props["aria-roledescription"]).toBe("carousel");
     expect(frame?.props["aria-label"]).toBe("写真");
-    expect(first?.parent?.parent?.props.role).toBe("group");
-    expect(first?.parent?.parent?.props["aria-roledescription"]).toBe("slide");
-    expect(first?.parent?.parent?.props["aria-label"]).toBe("1枚目（4枚中）");
+    expect(firstSlide?.props.role).toBe("group");
+    expect(firstSlide?.props["aria-roledescription"]).toBe("slide");
+    expect(firstSlide?.props["aria-label"]).toBe("1枚目（4枚中）");
+    expect(firstSlide?.props["data-slide"]).toBe(0);
+
     const images: HostNode[] = [];
+    const radios: HostNode[] = [];
+    const labels: HostNode[] = [];
     const visit = (node: HostNode) => {
       if (node.tag === "img") images.push(node);
+      if (node.tag === "input") radios.push(node);
+      if (node.tag === "label") labels.push(node);
       for (const child of node.children) visit(child);
     };
     visit(root);
     const firstWash = images.find(
-      (node) => node.props.alt === "" && node.props.src === first?.props.src,
+      (node) => node.props.alt === "" && node.props.src === first.props.src,
     );
     expect(firstWash?.props.fetchpriority).toBeUndefined();
-    expect(images.filter((node) => node.props.fetchpriority === "high")).toEqual([
-      requireNode(first, "first slideshow image"),
-    ]);
+    expect(images.filter((node) => node.props.fetchpriority === "high")).toEqual([first]);
     for (const image of images) {
       if (image === first || image === firstWash) continue;
       expect(image.props.fetchpriority).toBe("low");
       expect(image.props.loading).toBe("lazy");
     }
-    const status = requireNode(
-      findNode(root, (node) => node.props.role === "status"),
-      "slide status",
-    );
-    expect(status.text ?? "").toBe("");
-    const activeClass = className(first?.parent?.parent);
-    const idle = findNode(
-      root,
-      (node) => node.tag === "img" && node.props.alt === "普段の稽古の様子1",
-    );
-    expect(activeClass).not.toBe("");
-    expect(className(idle?.parent?.parent)).not.toBe(activeClass);
-    const currentDot = requireNode(
-      findNode(root, (node) => node.tag === "button" && node.props["aria-current"] === "true"),
-      "current photo",
-    );
-    expect(currentDot.props["aria-label"]).toBe("1枚目の写真");
-    expect(intervals).toHaveLength(0);
 
-    const next = requireNode(
-      findNode(root, (node) => node.tag === "button" && node.props["aria-label"] === "次の写真"),
-      "next-photo button",
+    expect(radios.map((radio) => radio.props.id)).toEqual([
+      "hero-slide-0",
+      "hero-slide-1",
+      "hero-slide-2",
+      "hero-slide-3",
+    ]);
+    expect(
+      radios.every((radio) => radio.props.type === "radio" && radio.props.name === "hero-slide"),
+    ).toBe(true);
+    expect(radios.map((radio) => radio.props.checked)).toEqual([true, false, false, false]);
+    expect(radios[0]?.parent?.props.role).toBe("radiogroup");
+
+    const firstSlideLabels = labels.filter((label) => label.parent === firstSlide);
+    expect(firstSlideLabels.map((label) => label.props.for)).toEqual([
+      "hero-slide-3",
+      "hero-slide-1",
+    ]);
+    expect(firstSlideLabels.every((label) => label.props["aria-hidden"] === "true")).toBe(true);
+    const dotLabels = labels.filter((label) => label.parent === radios[0]?.parent);
+    expect(dotLabels.map((label) => label.props.for)).toEqual(
+      radios.map((radio) => radio.props.id),
     );
-    (next.props.onClick as () => void)();
-    await nextTick();
-    const second = findNode(
-      root,
-      (node) => node.tag === "img" && node.props.alt === "2026年度の新歓の様子です",
-    );
-    expect(second).toBeDefined();
-    expect(className(second?.parent?.parent)).toBe(activeClass);
-    expect(className(first?.parent?.parent)).not.toBe(activeClass);
-    expect(second?.parent?.parent?.props["aria-label"]).toBe("2枚目（4枚中）");
-    expect(status.text).toBe("2枚目（4枚中）");
-    expect(currentDot.props["aria-current"]).toBeUndefined();
-    const nextDot = requireNode(
-      findNode(root, (node) => node.tag === "button" && node.props["aria-current"] === "true"),
-      "next photo",
-    );
-    expect(nextDot.props["aria-label"]).toBe("2枚目の写真");
-    expect(intervals).toHaveLength(0);
+    expect(findNode(dotLabels[1]!, (node) => node.text === "2枚目の写真")).toBeDefined();
   } finally {
     app.unmount();
-    globalThis.setInterval = originalSetInterval;
   }
 });
