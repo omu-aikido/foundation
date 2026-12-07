@@ -1,20 +1,7 @@
 <script setup lang="ts">
-  import IconLucideCheck from "~icons/lucide/check";
   import IconLucideChevronsUpDown from "~icons/lucide/chevrons-up-down";
   import { css } from "styled-system/css";
   import { computed, useAttrs, useId } from "vue";
-  import {
-    SelectContent,
-    SelectIcon,
-    SelectItem,
-    SelectItemIndicator,
-    SelectItemText,
-    SelectPortal,
-    SelectRoot,
-    SelectTrigger,
-    SelectValue,
-    SelectViewport,
-  } from "reka-ui";
 
   type SelectValueType = string | number;
 
@@ -60,13 +47,20 @@
     inheritAttrs: false,
   });
 
+  function onChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    const option = props.options.find((candidate) => String(candidate.value) === value);
+    if (option) emit("update:modelValue", option.value);
+  }
+
   const wrapper = css({ display: "flex", flexDirection: "column", gap: "1.5", w: "full" });
   const label = css({ textStyle: "label", color: "subtext" });
   const requiredMark = css({ ml: "0.5", color: "red.500" });
+  const field = css({ position: "relative", w: "full" });
   const trigger = css({
-    position: "relative",
+    appearance: "none",
     w: "full",
-    cursor: "default",
+    cursor: "pointer",
     borderRadius: "md",
     borderWidth: "1px",
     borderStyle: "solid",
@@ -97,33 +91,6 @@
     pointerEvents: "none",
   });
   const chevronIcon = css({ w: "4", h: "4", color: "subtext" });
-  const content = css({
-    zIndex: "60",
-    maxH: "60",
-    overflow: "hidden",
-    borderRadius: "md",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: "overlay.0",
-    bg: "surface.0",
-    p: "1",
-    boxShadow: "md",
-  });
-  const item = css({
-    position: "relative",
-    display: "flex",
-    alignItems: "center",
-    py: "2",
-    pl: "4",
-    pr: "10",
-    color: "text",
-    cursor: "default",
-    userSelect: "none",
-    outlineStyle: "none",
-    "&[data-state=checked]": { color: "blue.500" },
-  });
-  const indicator = css({ position: "absolute", right: "0", pr: "4" });
-  const checkIcon = css({ w: "4", h: "4", color: "blue.500" });
   const errorText = css({ fontSize: "sm", lineHeight: "sm", color: "red.500" });
 </script>
 
@@ -134,48 +101,28 @@
       <span v-if="props.required" :class="requiredMark">*</span>
     </label>
 
-    <SelectRoot
-      :model-value="props.modelValue ?? undefined"
-      :name="props.name"
-      :required="props.required"
-      :disabled="props.disabled"
-      @update:model-value="emit('update:modelValue', $event as SelectValueType)"
-    >
-      <SelectTrigger
+    <div :class="field">
+      <select
         v-bind="$attrs"
         :id="selectId"
+        :name="props.name"
+        :required="props.required"
+        :disabled="props.disabled"
+        :value="props.modelValue === null ? '' : String(props.modelValue)"
         :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy"
         :class="[trigger, props.error ? invalidTrigger : validTrigger]"
+        @change="onChange"
       >
-        <SelectValue :placeholder="props.placeholder" />
-        <SelectIcon :class="chevron">
-          <IconLucideChevronsUpDown :class="chevronIcon" aria-hidden="true" />
-        </SelectIcon>
-      </SelectTrigger>
-      <SelectPortal>
-        <SelectContent
-          position="popper"
-          :side-offset="4"
-          :class="content"
-          :style="{ width: 'var(--reka-select-trigger-width)' }"
-        >
-          <SelectViewport>
-            <SelectItem
-              v-for="option in props.options"
-              :key="option.value"
-              :value="option.value"
-              :class="item"
-            >
-              <SelectItemText>{{ option.label }}</SelectItemText>
-              <SelectItemIndicator :class="indicator">
-                <IconLucideCheck :class="checkIcon" aria-hidden="true" />
-              </SelectItemIndicator>
-            </SelectItem>
-          </SelectViewport>
-        </SelectContent>
-      </SelectPortal>
-    </SelectRoot>
+        <option v-if="props.modelValue === null" value="" disabled>{{ props.placeholder }}</option>
+        <option v-for="option in props.options" :key="option.value" :value="String(option.value)">
+          {{ option.label }}
+        </option>
+      </select>
+      <span :class="chevron">
+        <IconLucideChevronsUpDown :class="chevronIcon" aria-hidden="true" />
+      </span>
+    </div>
 
     <p v-if="props.error" :id="errorId" :class="errorText" role="alert">
       {{ props.error }}
