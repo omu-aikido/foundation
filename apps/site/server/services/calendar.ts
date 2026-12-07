@@ -179,25 +179,31 @@ function overlapsWindow(event: IcsEvent | ExpandedIcsEvent, start: Date, end: Da
   return eventStart <= end && eventEndDate >= start;
 }
 
-function collectOverrides(events: IcsEvent[]): Map<string, IcsEvent> {
-  const overrides = new Map<string, IcsEvent>();
+function collectOverrides(events: IcsEvent[]): Map<string, IcsEvent[]> {
+  const occurrences = new Map<string, IcsEvent>();
   for (const event of events) {
     if (!event.recurrenceId) continue;
-    overrides.set(occurrenceKey(event.uid, event.recurrenceId.value.date), event);
+    occurrences.set(occurrenceKey(event.uid, event.recurrenceId.value.date), event);
   }
-  return overrides;
+  const byUid = new Map<string, IcsEvent[]>();
+  for (const event of occurrences.values()) {
+    const list = byUid.get(event.uid);
+    if (list) list.push(event);
+    else byUid.set(event.uid, [event]);
+  }
+  return byUid;
 }
 
 function expandRecurringEvent(
   event: IcsEvent,
-  overrides: Map<string, IcsEvent>,
+  overridesByUid: Map<string, IcsEvent[]>,
   window: ExpandWindow,
 ): ExpandedIcsEvent[] {
   if (!event.recurrenceRule) return [normalizeEvent(event)];
+  const overrides = overridesByUid.get(event.uid) ?? [];
 
   const durationMs = eventEnd(event).getTime() - event.start.date.getTime();
-  const overrideDates = [...overrides.values()]
-    .filter((override) => override.uid === event.uid)
+  const overrideDates = overrides
     .map((override) => override.recurrenceId?.value.date)
     .filter((date): date is Date => Boolean(date));
   const exceptions = [
@@ -224,8 +230,8 @@ function expandRecurringEvent(
     };
   });
 
-  for (const override of overrides.values()) {
-    if (override.uid !== event.uid || isCancelled(override)) continue;
+  for (const override of overrides) {
+    if (isCancelled(override)) continue;
     if (!overlapsWindow(override, window.start, window.end)) continue;
     expanded.push(
       normalizeEvent(override, occurrenceKey(event.uid, override.recurrenceId!.value.date)),
@@ -268,8 +274,6 @@ function eventsToJson(events: ExpandedIcsEvent[]): CalendarEvent[] {
         start: fmt(start),
         end: fmt(end),
         isAllDay: allDay,
-        location: ev.location,
-        description: ev.description,
       };
     })
     .filter(Boolean)
