@@ -47,7 +47,6 @@
   import UiStatus from "@/components/ui/UiStatus.vue";
   import { useQuery } from "@tanstack/vue-query";
 
-  // Queries
   const {
     data,
     isLoading: loading,

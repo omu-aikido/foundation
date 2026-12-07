@@ -113,7 +113,6 @@
     router.push("/");
   };
 
-  // エラーキャプチャハンドラー
   const handleError = (err: Error, _instance: unknown, info: string) => {
     console.error("ErrorBoundary caught an error:", err, info);
     hasError.value = true;
@@ -125,7 +124,6 @@
 
   onErrorCaptured(handleError);
 
-  // グローバルエラーハンドラー
   const handleGlobalError = (event: ErrorEvent) => {
     if (isIgnoredBrowserInternalError(event)) {
       return;
@@ -142,13 +140,11 @@
     console.error("Unhandled promise rejection:", event.reason);
   };
 
-  // グローバルエラーハンドラーの登録
   onMounted(() => {
     window.addEventListener("error", handleGlobalError);
     window.addEventListener("unhandledrejection", handleUnhandledRejection);
   });
 
-  // クリーンアップ
   onUnmounted(() => {
     window.removeEventListener("error", handleGlobalError);
     window.removeEventListener("unhandledrejection", handleUnhandledRejection);

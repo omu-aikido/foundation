@@ -1,14 +1,11 @@
 import { defineRecipe } from "@pandacss/dev";
 
-// Uno の shortcut を移したもの。preset の button / card / control は site の見た目なので名前を分ける。
-
 const transitionAll = {
   transitionProperty: "all",
   transitionTimingFunction: "default",
   transitionDuration: "fast",
 } as const;
 
-// card
 const panel = defineRecipe({
   className: "panel",
   base: {
@@ -23,7 +20,6 @@ const panel = defineRecipe({
   },
 });
 
-// btn と btn-primary / btn-secondary / btn-danger
 const action = defineRecipe({
   className: "action",
   base: {
@@ -64,7 +60,6 @@ const action = defineRecipe({
   },
 });
 
-// alert-error / alert-success
 const alert = defineRecipe({
   className: "alert",
   base: {
@@ -84,7 +79,6 @@ const alert = defineRecipe({
   },
 });
 
-// avatar-*
 const avatar = defineRecipe({
   className: "avatar",
   base: {
@@ -104,7 +98,6 @@ const avatar = defineRecipe({
   defaultVariants: { size: "md" },
 });
 
-// badge-*
 const badge = defineRecipe({
   className: "badge",
   base: {
@@ -127,7 +120,6 @@ const badge = defineRecipe({
   defaultVariants: { tone: "gray" },
 });
 
-// input-base
 const field = defineRecipe({
   className: "field",
   base: {
@@ -146,7 +138,6 @@ const field = defineRecipe({
   },
 });
 
-// table-base / th-base / td-base
 const table = defineRecipe({
   className: "table",
   base: {
@@ -175,7 +166,6 @@ const cell = defineRecipe({
   },
 });
 
-// loading-spinner
 const spinner = defineRecipe({
   className: "spinner",
   base: {
@@ -191,7 +181,6 @@ const spinner = defineRecipe({
   },
 });
 
-// skeleton
 const skeleton = defineRecipe({
   className: "skeleton",
   base: {

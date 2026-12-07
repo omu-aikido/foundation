@@ -11,7 +11,6 @@ import { releaseNotesPlugin } from "./releaseNotes.ts";
 export default defineConfig({
   plugins: [
     vue(),
-    // Uno の presetIcons と同じ 1.8em。
     Icons({ compiler: "vue3", scale: 1.8, defaultClass: "icon" }),
     vueDevTools({
       launchEditor: "zed",

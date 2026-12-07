@@ -133,7 +133,6 @@
   const message = ref("");
   const isError = ref(false);
 
-  // Query - Returns { profile: ... } to match server response shape
   const { data: profileData } = useQuery({
     queryKey: queryKeys.user.clerk.profile(),
     queryFn: async () => {
@@ -168,8 +167,7 @@
     };
   }
 
-  // Mutation
-  const { mutateAsync: updateProfile, isPending: isSubmitting } = useMutation({
+  const { mutate: updateProfile, isPending: isSubmitting } = useMutation({
     mutationFn: async (json: {
       grade: number;
       getGradeAt: `${number}-${number}-${number}` | null;
@@ -194,7 +192,6 @@
         if (validatedProfile instanceof ArkErrors) {
           if (import.meta.env.DEV) console.error("Invalid updated profile response");
         } else {
-          // Set cache with consistent { profile: ... } shape
           queryClient.setQueryData(queryKeys.user.clerk.profile(), {
             profile: validatedProfile,
             needsProfileCompletion: !isProfileComplete(validatedProfile),
@@ -217,21 +214,17 @@
       onChange: profileFormSchema,
       onSubmit: profileFormSchema,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       message.value = "";
       isError.value = false;
 
-      try {
-        await updateProfile({
-          grade: value.grade ?? 0,
-          getGradeAt: (value.getGradeAt || null) as `${number}-${number}-${number}` | null,
-          joinedAt: value.joinedAt,
-          year: (value.year || "b1") as `b${number}` | `m${number}` | `d${number}`,
-          birthday: (value.birthday || null) as `${number}-${number}-${number}` | null,
-        });
-      } catch {
-        // handled in onError
-      }
+      updateProfile({
+        grade: value.grade ?? 0,
+        getGradeAt: (value.getGradeAt || null) as `${number}-${number}-${number}` | null,
+        joinedAt: value.joinedAt,
+        year: (value.year || "b1") as `b${number}` | `m${number}` | `d${number}`,
+        birthday: (value.birthday || null) as `${number}-${number}-${number}` | null,
+      });
     },
   });
   const formValues = form.useStore((state) => state.values);
@@ -241,7 +234,6 @@
   const setBirthday = (value: string) =>
     form.setFieldValue("birthday", value as ProfileFormData["birthday"]);
 
-  // Sync server data without replacing values the user is currently editing.
   watch(
     profile,
     (newProfile) => {

@@ -11,10 +11,8 @@
   import { css } from "styled-system/css";
   import { useActivities, useAddActivity, useDeleteActivity } from "@/composable/useActivity";
 
-  // Mutations
   const { mutateAsync: addActivity, isPending: isAddingActivity } = useAddActivity();
   const { mutateAsync: deleteActivity, isPending: isDeletingActivity } = useDeleteActivity();
-  // State
   const currentMonth = ref(new Date());
   const isModalOpen = ref(false);
   const selectedDate = ref(format(new Date(), "yyyy-MM-dd"));
@@ -23,7 +21,6 @@
   const confirmDialogOpen = ref(false);
   const deleteError = ref<string | null>(null);
   const activityToDelete = ref<string | null>(null);
-  // Query
   const filters = computed(() => ({
     startDate: format(startOfMonth(currentMonth.value), "yyyy-MM-dd"),
     endDate: format(endOfMonth(currentMonth.value), "yyyy-MM-dd"),

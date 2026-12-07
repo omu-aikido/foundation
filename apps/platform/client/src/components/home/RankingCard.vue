@@ -95,10 +95,8 @@
 
 <template>
   <div :class="root" data-testid="ranking-card">
-    <!-- Loading State -->
     <div v-if="loading" :class="loadingCard" data-testid="loading-state">
       <div :class="sections">
-        <!-- Current Month Skeleton -->
         <div>
           <div :class="periodPlaceholder">月間ランキング (&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;月)</div>
           <div :class="row">
@@ -118,9 +116,7 @@
             </div>
           </div>
         </div>
-        <!-- Divider -->
         <div :class="divider"></div>
-        <!-- Last Month Skeleton -->
         <div>
           <div :class="[periodPlaceholder, faded]">
             先月の振り返り (&nbsp;&nbsp;&nbsp;&nbsp;年&nbsp;月)
@@ -145,16 +141,13 @@
       </div>
     </div>
 
-    <!-- Error State -->
     <UiStatus v-else-if="currentError || lastMonthError" status="error" :class="errorCard">
       <div v-if="currentError" :class="[errorText, errorGap]">エラー: {{ currentError }}</div>
       <div v-if="lastMonthError" :class="errorText">エラー: {{ lastMonthError }}</div>
     </UiStatus>
 
-    <!-- Main Content -->
     <div v-else :class="card">
       <div :class="sections">
-        <!-- Current Month Ranking -->
         <div v-if="currentRanking?.currentUserRanking">
           <div :class="period">月間ランキング ({{ currentRanking.period }})</div>
           <div :class="row">
@@ -185,10 +178,8 @@
           <div :class="sub">今月の稽古記録がありません</div>
         </UiStatus>
 
-        <!-- Divider -->
         <div :class="divider"></div>
 
-        <!-- Last Month Ranking -->
         <div v-if="lastMonthRanking?.currentUserRanking" :class="faded">
           <div :class="period">先月の振り返り ({{ lastMonthRanking.period }})</div>
           <div :class="row">

@@ -21,7 +21,6 @@
   let pressedOutside = false;
   let acceptClose = true;
 
-  // closedbyはSafari未対応。対象要素ではなく、枠の外で押して離したときだけ閉じる
   const needsOutsideDismiss =
     typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype);
 

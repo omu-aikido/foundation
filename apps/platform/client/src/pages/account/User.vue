@@ -37,7 +37,6 @@
   import { useQuery } from "@tanstack/vue-query";
   import UserHeader from "@/components/account/UserHeader.vue";
 
-  // Queries
   const {
     data: userData,
     error: queryError,

@@ -35,10 +35,9 @@
   import Input from "@/components/ui/UiInput.vue";
   import { css } from "styled-system/css";
   import { action, panel } from "styled-system/recipes";
-  import { useClerk } from "@clerk/vue";
   import { useRouter } from "vue-router";
   import { useSignUpVerify } from "@/composable/useSignUpVerify";
-  import { onMounted, watch } from "vue";
+  import { onMounted } from "vue";
 
   const card = [panel(), css({ w: "full", maxW: "md", h: "full", mx: "auto" })];
   const heading = css({ textStyle: "heading1", color: "text" });
@@ -48,7 +47,6 @@
   const submitButton = [action({ tone: "primary" }), css({ w: "full" })];
 
   const router = useRouter();
-  const clerk = useClerk();
   const { code, isLoading, error, verifyCode } = useSignUpVerify();
 
   const handleVerify = async () => {
@@ -58,25 +56,7 @@
     }
   };
 
-  const checkSignUpStatus = () => {
-    // If clerk is not ready, we wait
-    if (!clerk.value?.loaded) return;
-
-    const signUp = clerk.value.client?.signUp;
-    if (!signUp || signUp.status !== "missing_requirements") {
-      // router.replace("/sign-up")
-    }
-  };
-
   onMounted(() => {
     document.title = "認証コードの確認 - 稽古記録";
-    checkSignUpStatus();
   });
-
-  watch(
-    () => clerk.value?.loaded,
-    () => {
-      checkSignUpStatus();
-    },
-  );
 </script>

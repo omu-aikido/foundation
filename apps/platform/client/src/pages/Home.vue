@@ -16,18 +16,15 @@
   import { css } from "styled-system/css";
   import { panel } from "styled-system/recipes";
 
-  // Types
   type ProfileResponse = InferResponseType<typeof hc.user.clerk.profile.$get, 200>;
   type PracticeCountResponse = InferResponseType<typeof hc.user.record.count.$get, 200>;
   type RankingResponse = InferResponseType<typeof hc.user.record.ranking.$get, 200>;
   type MenuResponse = InferResponseType<typeof hc.user.clerk.menu.$get, 200>;
   const RANKING_STALE_TIME_MS = 10_000;
   const { mutateAsync: addActivity } = useAddActivity();
-  // State
   const activityLoading = ref(false);
   const activityError = ref<string | null>(null);
   const activityFormResetKey = ref(0);
-  // Queries
   const { data: profileData } = useQuery({
     queryKey: queryKeys.user.clerk.profile(),
     queryFn: async () => {
@@ -86,10 +83,8 @@
     rankingErrorRaw.value ? "当月ランキングの取得に失敗しました" : null,
   );
 
-  // Combined loading state for ranking card
   const rankingCardLoading = computed(() => rankingLoading.value || lastMonthRankingLoading.value);
 
-  // Calculate last month in JST (UTC+9)
   const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
   const jstNow = new Date(Date.now() + JST_OFFSET_MS);
   const jstYear = jstNow.getUTCFullYear();

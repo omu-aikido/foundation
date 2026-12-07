@@ -3,7 +3,6 @@ import { preset } from "design-tokens/preset";
 
 import { recipes } from "./panda.recipes.ts";
 
-// presetWind4 の oklch。platform の Uno クラスが使っていた段階だけ置く。
 const zinc50 = "oklch(98.5% 0 0)";
 const zinc100 = "oklch(96.7% 0.001 286.375)";
 const zinc200 = "oklch(92% 0.004 286.32)";
@@ -21,14 +20,12 @@ function modeColor(base: string, dark: string) {
 export default defineConfig({
   presets: ["@pandacss/preset-base", preset],
   preflight: true,
-  // Uno の reset と Panda の preflight で描き方が違うところを戻す。site の panda.config.ts と同じ。
   globalCss: {
     "h1, h2, h3, h4, h5, h6": { textWrap: "wrap" },
     "p, h1, h2, h3, h4, h5, h6": { overflowWrap: "normal" },
     "html, :host": {
       WebkitFontSmoothing: "auto",
       MozOsxFontSmoothing: "auto",
-      // wind4 の reset の既定フォント。Panda の preflight は別の並び。
       fontFamily:
         '[ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"]',
     },
@@ -37,7 +34,6 @@ export default defineConfig({
       borderRadius: "0",
       opacity: "1",
     },
-    // index.html の body に付いていた bg-base。Panda は index.html を走査しない。
     body: { bg: "base" },
     // wind4 の reset の日付欄。無いと Chromium の既定の余白で date の input が 2px 高くなる。
     "::-webkit-date-and-time-value": { minHeight: "[1lh]", textAlign: "inherit" },
@@ -45,7 +41,6 @@ export default defineConfig({
     "::-webkit-datetime-edit-fields-wrapper": { p: "0" },
     "::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field":
       { py: "0" },
-    // presetIcons は要素に subtext の色を付け、マスクの div はブロックだった。
     ".icon": { display: "block", color: "subtext" },
   },
   strictTokens: true,
@@ -53,7 +48,6 @@ export default defineConfig({
   theme: {
     extend: {
       tokens: {
-        // Uno の theme.colors と、クラスで直接書いていた Tailwind の色。
         colors: {
           white: { value: "#fff" },
           black: { value: "#000" },
@@ -81,7 +75,6 @@ export default defineConfig({
           indigo: { 500: { value: "oklch(58.5% 0.233 277.117)" } },
           slate: { 400: { value: "oklch(70.4% 0.04 256.788)" } },
           orange: { 400: { value: "oklch(75% 0.183 55.934)" } },
-          // Discord のブランド色。
           discord: { value: "#5865f2" },
           discordHover: { value: "#4752c4" },
           rank: {
@@ -102,7 +95,6 @@ export default defineConfig({
           screen: { value: "100vh" },
           "50dvh": { value: "50dvh" },
         },
-        // wind4 の rounded-md。preset の md は wind4 の `rounded`（0.25rem）。platform の `rounded` は sm で書く。
         radii: {
           md: { value: "0.375rem" },
         },
@@ -117,12 +109,10 @@ export default defineConfig({
           500: { value: "500ms" },
         },
         easings: {
-          // --transition-* の cubic-bezier。wind4 の既定の ease と同じ。
           default: { value: "cubic-bezier(0.4, 0, 0.2, 1)" },
           in: { value: "cubic-bezier(0.4, 0, 1, 1)" },
           out: { value: "cubic-bezier(0, 0, 0.2, 1)" },
         },
-        // ring-2。blue-500 と、input-base の blue-500/50。
         shadows: {
           focusRing: { value: "0 0 0 2px {colors.blue.500}" },
           focusRingSoft: {
@@ -133,7 +123,6 @@ export default defineConfig({
           pulse: { value: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" },
         },
       },
-      // main.css の --color-*。site の design-tokens と値が違うので、見た目を変えないよう別名で置く。
       semanticTokens: {
         colors: {
           base: modeColor(zinc50, zinc950),
@@ -149,7 +138,6 @@ export default defineConfig({
           text: modeColor(zinc900, zinc50),
         },
       },
-      // wind4 の text-sm などは line-height も付ける。heading-1 / heading-2 / form-label / text-sub。
       textStyles: {
         heading1: { value: { fontSize: "2xl", lineHeight: "2xl", fontWeight: "bold" } },
         heading2: { value: { fontSize: "xl", lineHeight: "xl", fontWeight: "bold" } },

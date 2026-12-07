@@ -22,7 +22,7 @@
     borderBottomStyle: "solid",
     borderColor: "overlay.1",
   });
-  const tab = css({
+  const link = css({
     px: "4",
     py: "2.5",
     fontSize: "sm",
@@ -38,24 +38,23 @@
     transitionDuration: "fast",
     _hover: { color: "blue.500" },
   });
-  const tabCurrent = css({ borderColor: "blue.500", color: "blue.500" });
-  const tabOther = css({ borderColor: "transparent", color: "subtext" });
+  const linkCurrent = css({ borderColor: "blue.500", color: "blue.500" });
+  const linkOther = css({ borderColor: "transparent", color: "subtext" });
 </script>
 
 <template>
   <h1 :class="title">管理メニュー</h1>
-  <!-- ページ遷移なのでタブにしない。タブだと矢印キーが履歴移動に見える。 -->
   <nav :class="menu" aria-label="管理メニュー">
     <RouterLink
       to="/admin"
-      :class="[tab, page('/admin') ? tabCurrent : tabOther]"
+      :class="[link, page('/admin') ? linkCurrent : linkOther]"
       :aria-current="page('/admin')"
     >
       トップ
     </RouterLink>
     <RouterLink
       to="/admin/accounts"
-      :class="[tab, page('/admin/accounts') ? tabCurrent : tabOther]"
+      :class="[link, page('/admin/accounts') ? linkCurrent : linkOther]"
       :aria-current="page('/admin/accounts')"
     >
       アカウント

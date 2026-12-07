@@ -292,7 +292,6 @@
     Array.isArray(route.params.userId) ? route.params.userId[0] : route.params.userId
   ) as string;
 
-  // Labels configuration
   const roleLabels: Record<string, string> = {
     admin: "管理者",
     captain: "主将",
@@ -312,12 +311,10 @@
     return label === "不明" ? value : label;
   };
 
-  // Reactivity via standard refs
   const page = ref(1);
   const limit = 10;
   const queryClient = useQueryClient();
 
-  // Query
   const {
     data: apiData,
     isLoading: loading,
@@ -358,7 +355,6 @@
 
   const error = computed(() => (queryError.value ? "ユーザー情報の読み込みに失敗しました" : ""));
 
-  // Edit form state
   const formData = ref({
     role: "member",
     grade: 0,
@@ -371,13 +367,11 @@
   const updateError = ref("");
   const isEditing = ref(false);
 
-  // Delete state
   const showDeleteConfirm = ref(false);
   const showFinalConfirm = ref(false);
   const deleteConfirmName = ref("");
   const deleteError = ref("");
 
-  // Initialize form data when data arrives or changes
   watch(
     user,
     (newUser) => {
@@ -430,8 +424,7 @@
     page.value = newPage;
   };
 
-  // Mutations
-  const { mutateAsync: updateProfile, isPending: updating } = useMutation({
+  const { mutate: updateProfile, isPending: updating } = useMutation({
     mutationFn: async (payload: {
       role: string;
       grade: number;
@@ -465,7 +458,7 @@
     },
   });
 
-  const handleUpdateProfile = async () => {
+  const handleUpdateProfile = () => {
     updateError.value = "";
     updateSuccess.value = "";
 
@@ -483,14 +476,10 @@
       birthday: formData.value.birthday ? formData.value.birthday : null,
     };
 
-    try {
-      await updateProfile(payload);
-    } catch {
-      // Error handled in onError
-    }
+    updateProfile(payload);
   };
 
-  const { mutateAsync: deleteUserMutation, isPending: deleting } = useMutation({
+  const { mutate: deleteUserMutation, isPending: deleting } = useMutation({
     mutationFn: async () => {
       const res = await hc.admin.users[":userId"].$delete({ param: { userId } });
       if (!res.ok) {
@@ -509,15 +498,11 @@
     },
   });
 
-  const handleDeleteUser = async () => {
+  const handleDeleteUser = () => {
     if (deleting.value) return;
 
     deleteError.value = "";
-    try {
-      await deleteUserMutation();
-    } catch {
-      // Error handled in onError
-    }
+    deleteUserMutation();
   };
 
   const breadcrumb = css({
