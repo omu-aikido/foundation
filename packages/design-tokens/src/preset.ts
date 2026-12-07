@@ -327,7 +327,9 @@ export const preset = definePreset({
         // 日本語は BIZ UDPGothic。Inter の latin に無い字は次のファミリーで描く。
         fonts: {
           sans: { value: '"Inter", "BIZ UDPGothic", sans-serif' },
-          mono: { value: '"Fira Code", monospace' },
+          mono: {
+            value: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+          },
         },
         spacing: {
           ...lengthScale(spacingSteps),
@@ -383,10 +385,8 @@ export const preset = definePreset({
           },
           none: { value: "0 0 rgb(0 0 0 / 0)" },
         },
-        // wind4 の blur-sm は 4px ではない。生成 CSS は blur(8px)。backdrop-blur-3xl は 64px。
         blurs: {
           sm: { value: "8px" },
-          "3xl": { value: "64px" },
         },
         aspectRatios: {
           video: { value: "16/9" },

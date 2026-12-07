@@ -94,6 +94,8 @@ const getRankingCacheKey = (
   return new Request(url.toString(), { method: "GET" });
 };
 
+const RANKING_TOP_LIMIT = 50;
+
 const getRankingDataFromDb = async (
   c: Context<{ Bindings: Env }>,
   startDate: string,
@@ -114,7 +116,7 @@ const getRankingDataFromDb = async (
     )
     .groupBy(activity.userId)
     .orderBy(drizzleOrm.desc(drizzleOrm.sql<number>`COALESCE(SUM(${activity.period}), 0)`))
-    .limit(50);
+    .limit(RANKING_TOP_LIMIT);
 
   return result;
 };
@@ -226,10 +228,11 @@ export const getRankingData = async (
       },
     });
 
+    const write = cache.put(cacheKey, response).catch(() => {});
     try {
-      await cache.put(cacheKey, response);
+      c.executionCtx.waitUntil(write);
     } catch {
-      // A cache write must never make the ranking request fail.
+      await write;
     }
   }
 
@@ -272,6 +275,9 @@ export const getCurrentUserRanking = async (
       ? toCurrentUserRankingEntry(currentUserTopRank, currentUserEntry.totalPeriod)
       : null;
   }
+
+  const topListIsComplete = topRankingData.length < RANKING_TOP_LIMIT;
+  if (topListIsComplete) return null;
 
   const currentUserTotal = await getCurrentUserTotal(c, startDate, endDate, currentUserId);
   if (currentUserTotal.recordCount === 0) {

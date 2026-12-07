@@ -67,18 +67,28 @@ function normalizeProfileMetadata(
   };
 }
 
-export const getProfile = async (
-  c: Context<{
-    Bindings: Env;
-  }>,
+function metadataClaimWithRole(claims: unknown): Record<string, unknown> | undefined {
+  if (typeof claims !== "object" || claims === null) return undefined;
+  const metadata = (claims as Record<string, unknown>).metadata;
+  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
+    return undefined;
+  }
+  return "role" in metadata ? (metadata as Record<string, unknown>) : undefined;
+}
+
+export const getProfile = async <E extends { Bindings: Env }>(
+  c: Context<E>,
+  options: { bypassSessionClaims?: boolean } = {},
 ) => {
   const auth = getAuth(c);
   if (!auth.isAuthenticated) return null;
 
-  const clerkClient = createClerkClient({ secretKey: c.env.CLERK_SECRET_KEY });
-  const user = await clerkClient.users.getUser(auth.userId);
+  const metadata =
+    (!options.bypassSessionClaims && metadataClaimWithRole(auth.sessionClaims)) ||
+    (await createClerkClient({ secretKey: c.env.CLERK_SECRET_KEY }).users.getUser(auth.userId))
+      .publicMetadata;
 
-  const profile = AccountMetadata(normalizeProfileMetadata(user.publicMetadata));
+  const profile = AccountMetadata(normalizeProfileMetadata(metadata));
   if (profile instanceof ArkErrors) return null;
 
   return profile;

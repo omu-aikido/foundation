@@ -4,8 +4,6 @@ export type CalendarEvent = {
   end: string;
   title: string;
   isAllDay: boolean;
-  location?: string;
-  description?: string;
 };
 
 const JST_TIME_ZONE = "Asia/Tokyo";

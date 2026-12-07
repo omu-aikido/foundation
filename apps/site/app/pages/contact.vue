@@ -8,6 +8,7 @@
       "大阪公立大学合氣道部へのお問い合わせはこちら。見学・体験・入部に関する質問を受け付けています。",
     navigation: { parent: "/", order: 4 },
   });
+  useHead({ link: [{ rel: "preconnect", href: "https://challenges.cloudflare.com" }] });
 
   const page = css({ mb: "4" });
   const title = css({ textStyle: "h1" });

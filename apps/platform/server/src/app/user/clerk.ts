@@ -73,10 +73,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
         if (lastName !== undefined && typeof lastName === "string")
           updatePayload.lastName = lastName;
         if (lastName === undefined) updatePayload.lastName = "";
-        if (Object.keys(updatePayload).length > 0)
-          await clerkClient.users.updateUser(auth.userId, updatePayload);
-
-        const updatedUser = await clerkClient.users.getUser(auth.userId);
+        const updatedUser = await clerkClient.users.updateUser(auth.userId, updatePayload);
 
         return c.json(
           {
@@ -137,7 +134,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
       if (limited) return limited;
 
       const reqData = c.req.valid("json");
-      const profile = await getProfile(c);
+      const profile = await getProfile(c, { bypassSessionClaims: true });
 
       const newUserData = await patchProfile(c, {
         role: profile?.role ?? "member",

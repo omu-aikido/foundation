@@ -16,7 +16,6 @@
   "dependencies": {
     "@nuxt/fonts": "1.2.2",
     "@nuxtjs/sitemap": "9.3.0",
-    "arktype": "3.0.2",
     "design-tokens": "workspace:*",
     "h3": "2.0.8",
     "hono": "4.13.23",

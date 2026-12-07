@@ -15,17 +15,11 @@
     { src: "/images/hero/a2007d4a.webp", alt: "普段の稽古の様子1", width: 1280, height: 960 },
     { src: "/images/hero/bea041cf.webp", alt: "普段の稽古の様子2", width: 1024, height: 575 },
   ];
-  const current = ref(0);
-  const announcement = ref("");
+  const slideId = (index: number) => `hero-slide-${index}`;
+  const wrap = (index: number) => (index + images.length) % images.length;
 
   function positionLabel(index: number) {
     return `${index + 1}枚目（${images.length}枚中）`;
-  }
-
-  function show(index: number) {
-    const next = (index + images.length) % images.length;
-    if (next !== current.value) announcement.value = positionLabel(next);
-    current.value = next;
   }
 
   const frame = css({
@@ -37,20 +31,27 @@
     rounded: "2xl",
     bg: "overlay.frame",
     shadow: "xl",
+    "&:has(#hero-slide-0:checked) [data-slide='0']": { display: "block" },
+    "&:has(#hero-slide-1:checked) [data-slide='1']": { display: "block" },
+    "&:has(#hero-slide-2:checked) [data-slide='2']": { display: "block" },
+    "&:has(#hero-slide-3:checked) [data-slide='3']": { display: "block" },
   });
-  const slide = {
+  // 選ばれていないスライドは display: none にして、loading="lazy" の写真を取得させない。
+  const slide = css({
+    display: "none",
     position: "absolute",
     inset: "0",
+    zIndex: "10",
     h: "full",
     w: "full",
     _motionSafe: {
-      transitionProperty: "opacity",
+      transitionProperty: "opacity, display",
       transitionDuration: "1000ms",
       transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+      transitionBehavior: "allow-discrete",
+      "@starting-style": { opacity: "0" },
     },
-  } as const;
-  const slideOn = css({ ...slide, zIndex: "10", opacity: "1" });
-  const slideOff = css({ ...slide, opacity: "0" });
+  });
   const wash = css({
     position: "absolute",
     inset: "0",
@@ -95,8 +96,8 @@
     p: "3",
     color: "overlay.fg",
   } as const;
-  const prevButton = [button(), css({ ...navButton, left: "4" })];
-  const nextButton = [button(), css({ ...navButton, right: "4" })];
+  const prevButton = [button(), css({ ...navButton, left: "4", cursor: "pointer" })];
+  const nextButton = [button(), css({ ...navButton, right: "4", cursor: "pointer" })];
   const navIcon = css({
     display: "block",
     w: "6",
@@ -114,20 +115,34 @@
     translateX: "-1/2",
     gap: "1",
   });
-  const dotButton = [button(), css({ p: "2.5" })];
-  const dot = {
+  const radio = css({
+    position: "absolute",
+    w: "[1px]",
+    h: "[1px]",
+    opacity: "0",
+  });
+  const dotButton = [
+    button(),
+    css({
+      p: "2.5",
+      cursor: "pointer",
+      "input:focus-visible + &": { outline: "2px solid", outlineColor: "overlay.fg" },
+    }),
+  ];
+  const dot = css({
     display: "block",
     h: "1.5",
+    w: "2",
     rounded: "full",
     bg: "overlay.fg",
+    opacity: "0.4",
+    "input:checked + * > &": { w: "8", opacity: "1" },
     _motionSafe: {
       transitionProperty: "width, opacity",
       transitionDuration: "150ms",
       transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     },
-  } as const;
-  const dotOn = css({ ...dot, w: "8" });
-  const dotOff = css({ ...dot, w: "2", opacity: "0.4" });
+  });
   const statusText = css({
     position: "absolute",
     w: "[1px]",
@@ -146,7 +161,8 @@
     <div
       v-for="(image, index) in images"
       :key="image.src"
-      :class="index === current ? slideOn : slideOff"
+      :class="slide"
+      :data-slide="index"
       role="group"
       aria-roledescription="slide"
       :aria-label="positionLabel(index)"
@@ -170,27 +186,28 @@
           :fetchpriority="index === 0 ? 'high' : 'low'"
         />
       </div>
+      <div :class="scrim" />
+      <label :for="slideId(wrap(index - 1))" :class="prevButton" aria-hidden="true">
+        <span :class="navIcon"><IconRiArrowLeftSLine /></span>
+      </label>
+      <label :for="slideId(wrap(index + 1))" :class="nextButton" aria-hidden="true">
+        <span :class="navIcon"><IconRiArrowRightSLine /></span>
+      </label>
     </div>
-    <p :class="statusText" role="status">{{ announcement }}</p>
-    <div :class="scrim" />
-    <button type="button" :class="prevButton" aria-label="前の写真" @click="show(current - 1)">
-      <span :class="navIcon"><IconRiArrowLeftSLine /></span>
-    </button>
-    <button type="button" :class="nextButton" aria-label="次の写真" @click="show(current + 1)">
-      <span :class="navIcon"><IconRiArrowRightSLine /></span>
-    </button>
-    <div :class="dots">
-      <button
-        v-for="(_, index) in images"
-        :key="index"
-        type="button"
-        :class="dotButton"
-        :aria-label="`${index + 1}枚目の写真`"
-        :aria-current="index === current ? 'true' : undefined"
-        @click="show(index)"
-      >
-        <span :class="index === current ? dotOn : dotOff" />
-      </button>
+    <div :class="dots" role="radiogroup" aria-label="表示する写真">
+      <template v-for="(_, index) in images" :key="index">
+        <input
+          :id="slideId(index)"
+          type="radio"
+          name="hero-slide"
+          :class="radio"
+          :checked="index === 0"
+        />
+        <label :for="slideId(index)" :class="dotButton">
+          <span :class="dot" />
+          <span :class="statusText">{{ `${index + 1}枚目の写真` }}</span>
+        </label>
+      </template>
     </div>
   </div>
 </template>

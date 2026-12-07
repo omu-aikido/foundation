@@ -1,7 +1,7 @@
 <script setup lang="ts">
   const route = useRoute();
   const siteName = "大阪公立大学合氣道部";
-  const image = "https://omu-aikido.com/images/hero/bea041cf.png";
+  const image = "https://omu-aikido.com/images/hero/bea041cf.jpg";
   const seo = computed(() =>
     createSeoMeta(
       { path: route.path, title: route.meta.title, description: route.meta.description },

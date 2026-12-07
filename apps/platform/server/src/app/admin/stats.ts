@@ -15,29 +15,24 @@ const getDashboardStats = async (env: Env, secretKey: string) => {
   const clerkClient = createClerkClient({ secretKey });
   const db = dbClient(env);
 
-  const usersRes = await clerkClient.users.getUserList({ limit: 100 });
-  const allUsers = usersRes.data;
-
   // Define "Inactive" threshold (3 weeks ago)
   const now = helpers.getJST(new Date());
   const threeWeeksAgo = new Date(now.getTime() - 21 * 24 * 60 * 60 * 1000);
   const threeWeeksAgoStr = threeWeeksAgo.toISOString().split("T")[0];
 
-  // Find users who HAVE activity in the last 3 weeks
-  const activeUsersQuery = await db
-    .selectDistinct({ userId: activity.userId })
-    .from(activity)
-    .where(drizzleOrm.gte(activity.date, threeWeeksAgoStr));
+  const [usersRes, activeUsersQuery] = await Promise.all([
+    clerkClient.users.getUserList({ limit: 100 }),
+    db
+      .selectDistinct({ userId: activity.userId })
+      .from(activity)
+      .where(drizzleOrm.gte(activity.date, threeWeeksAgoStr)),
+  ]);
+  const allUsers = usersRes.data;
 
   const activeUserIds = new Set(activeUsersQuery.map((a) => a.userId));
 
   // Filter users without recent activity
-  const inactiveClerkUsers = allUsers.filter((user) => {
-    if (activeUserIds.has(user.id)) return false;
-    const profile = helpers.publicMetadataProfileSchema(user.publicMetadata);
-    if (profile instanceof type.errors) return true;
-    return true;
-  });
+  const inactiveClerkUsers = allUsers.filter((user) => !activeUserIds.has(user.id));
 
   return {
     inactiveUsers: inactiveClerkUsers.map((u) => helpers.toAdminUser(u)),
@@ -48,13 +43,6 @@ const getDashboardStats = async (env: Env, secretKey: string) => {
 // ============================================================
 // Norms - Training Progress
 // ============================================================
-
-export function buildNormSummary(
-  profile: share.PromotionProgressProfile | null,
-  userActivities: share.PromotionProgressActivity[],
-) {
-  return share.buildPromotionProgress(profile, userActivities);
-}
 
 export async function getUsersNorm(env: Env, clerkUsers: User[]) {
   const db = dbClient(env);
@@ -83,14 +71,21 @@ export async function getUsersNorm(env: Env, clerkUsers: User[]) {
     );
   });
 
-  const activityData = await db
-    .select()
+  const totals = await db
+    .select({
+      userId: activity.userId,
+      total: drizzleOrm.sql<number>`COALESCE(SUM(${activity.period}), 0)`,
+    })
     .from(activity)
-    .where(drizzleOrm.or(...conditions));
+    .where(drizzleOrm.or(...conditions))
+    .groupBy(activity.userId);
+  const totalByUser = new Map(totals.map((row) => [row.userId, Number(row.total)]));
 
   return validProfiles.map((profile) => {
-    const userActivities = activityData.filter((a) => a.userId === profile.id);
-    const summary = buildNormSummary(profile, userActivities);
+    const summary = share.buildPromotionProgressFromPracticeCount(
+      profile.grade,
+      share.countPracticeDays(totalByUser.get(profile.id) ?? 0),
+    );
 
     return Object.assign({}, summary, {
       userId: profile.id,

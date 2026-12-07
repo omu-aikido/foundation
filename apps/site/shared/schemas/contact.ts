@@ -1,24 +1,10 @@
-import { type ArkErrors, type } from "arktype";
+const fieldNames = ["name", "email", "subject", "body"] as const;
+const turnstileField = "cf-turnstile-response";
+const emailPattern =
+  /^[\w%'+-]+(?:\.[\w%'+-]+)*@[\dA-Za-z](?:[\dA-Za-z-]*[\dA-Za-z])?(?:\.[\dA-Za-z](?:[\dA-Za-z-]*[\dA-Za-z])?)*\.[A-Za-z]{2,}$/;
 
-const contactFieldsDefinition = {
-  "+": "reject",
-  name: "string",
-  email: "string",
-  subject: "string",
-  body: "string",
-} as const;
-
-const contactFieldsType = type(contactFieldsDefinition);
-export const contactType = type({
-  ...contactFieldsDefinition,
-  "cf-turnstile-response": "string",
-});
-
-const emailType = type("string.email");
-const fieldNames = new Set(["name", "email", "subject", "body"]);
-
-export type ContactFields = typeof contactFieldsType.infer;
-type ContactInput = typeof contactType.infer;
+export type ContactFields = Record<(typeof fieldNames)[number], string>;
+type ContactInput = ContactFields & { [turnstileField]: string };
 export type ContactValidation =
   | { success: true; data: ContactInput }
   | { success: false; fields: Record<string, string[]> };
@@ -39,17 +25,23 @@ function addError(fields: Record<string, string[]>, key: string, message: string
   fields[key].push(message);
 }
 
-function arkErrorFields(errors: ArkErrors) {
+function shapeErrors(
+  input: unknown,
+  keys: readonly string[],
+): Record<string, string[]> | undefined {
   const fields: Record<string, string[]> = {};
-  for (const error of errors) {
-    const key = String(error.path[0] ?? "form");
-    addError(
-      fields,
-      fieldNames.has(key) || key === "cf-turnstile-response" ? key : "form",
-      "入力内容を確認してください。",
-    );
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    addError(fields, "form", "入力内容を確認してください。");
+    return fields;
   }
-  return fields;
+  const record = input as Record<string, unknown>;
+  for (const key of keys) {
+    if (typeof record[key] !== "string") addError(fields, key, "入力内容を確認してください。");
+  }
+  for (const key of Object.keys(record)) {
+    if (!keys.includes(key)) addError(fields, "form", "入力内容を確認してください。");
+  }
+  return Object.keys(fields).length > 0 ? fields : undefined;
 }
 
 function normalizeFields(input: ContactFields): ContactFields {
@@ -70,7 +62,7 @@ function validateFields(data: ContactFields): Record<string, string[]> {
 
   if (!data.email) addError(fields, "email", "メールアドレスは必須です。");
   else if (data.email.length > 254) addError(fields, "email", "メールアドレスが長すぎます。");
-  else if (emailType(data.email) instanceof type.errors)
+  else if (!emailPattern.test(data.email))
     addError(fields, "email", "有効なメールアドレスを入力してください。");
 
   if (!data.subject) addError(fields, "subject", "件名を入力してください。");
@@ -84,17 +76,18 @@ function validateFields(data: ContactFields): Record<string, string[]> {
 }
 
 export function validateContactFields(input: unknown): ContactFieldsValidation {
-  const parsed = contactFieldsType(input);
-  if (parsed instanceof type.errors) return { success: false, fields: arkErrorFields(parsed) };
+  const errors = shapeErrors(input, fieldNames);
+  if (errors) return { success: false, fields: errors };
 
-  const data = normalizeFields(parsed);
+  const data = normalizeFields(input as ContactFields);
   const fields = validateFields(data);
   return Object.keys(fields).length > 0 ? { success: false, fields } : { success: true, data };
 }
 
 export function validateContact(input: unknown): ContactValidation {
-  const parsed = contactType(input);
-  if (parsed instanceof type.errors) return { success: false, fields: arkErrorFields(parsed) };
+  const errors = shapeErrors(input, [...fieldNames, turnstileField]);
+  if (errors) return { success: false, fields: errors };
+  const parsed = input as ContactInput;
 
   const fieldsData = normalizeFields(parsed);
   const data: ContactInput = {

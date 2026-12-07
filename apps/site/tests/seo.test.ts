@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { createSeoMeta } from "../app/utils/seo";
 
 const siteName = "大阪公立大学合氣道部";
-const image = "https://omu-aikido.com/images/hero/bea041cf.png";
+const image = "https://omu-aikido.com/images/hero/bea041cf.jpg";
 
 describe("createSeoMeta", () => {
   it("uses the club name as the home title and keeps the canonical URL at the origin", () => {

@@ -1,10 +1,11 @@
+import { useClerk } from "@clerk/vue";
+import { type Ref, watch } from "vue";
 import { createRouter, createWebHistory, type RouteLocationNormalized } from "vue-router";
 
 import { getPublicMetadataRole, isAdminRole } from "./adminGuard";
 
-import HomeView from "@/pages/Home.vue";
-import NotFoundView from "@/pages/NotFound.vue";
-// Lazy load other views
+const HomeView = () => import("@/pages/Home.vue");
+const NotFoundView = () => import("@/pages/NotFound.vue");
 const RecordView = () => import("@/pages/Record.vue");
 const SignInView = () => import("@/pages/SignIn.vue");
 const SignUpView = () => import("@/pages/SignUp.vue");
@@ -94,53 +95,35 @@ interface ClerkClient {
   loaded: boolean;
 }
 
-interface ClerkWaitOptions {
-  timeoutMs?: number;
-  intervalMs?: number;
-  sleep?: (delayMs: number) => Promise<void>;
-  now?: () => number;
-}
-
 const CLERK_WAIT_TIMEOUT_MS = 5_000;
-const CLERK_POLL_INTERVAL_MS = 100;
-
-const sleep = (delayMs: number) =>
-  new Promise<void>((resolve) => {
-    setTimeout(resolve, delayMs);
-  });
 
 // Clerkが利用可能になるまで待つ。ロードに失敗した場合は有限時間で拒否する。
+// @clerk/vue はロード完了時に clerk の shallowRef を trigger するので、ポーリングせずに監視する。
 export function waitForClerk(
-  getClerk: () => ClerkClient | null | undefined = () => window.Clerk,
-  options: ClerkWaitOptions = {},
+  clerk: Readonly<Ref<ClerkClient | null | undefined>> = useClerk(),
+  timeoutMs = CLERK_WAIT_TIMEOUT_MS,
 ): Promise<ClerkClient> {
-  const timeoutMs = options.timeoutMs ?? CLERK_WAIT_TIMEOUT_MS;
-  const intervalMs = options.intervalMs ?? CLERK_POLL_INTERVAL_MS;
-  const wait = options.sleep ?? sleep;
-  const now = options.now ?? Date.now;
-  const deadline = now() + timeoutMs;
+  if (clerk.value?.loaded === true) return Promise.resolve(clerk.value);
 
-  const checkClerk = async (): Promise<ClerkClient> => {
-    const clerk = getClerk();
-    if (clerk?.loaded === true) return clerk;
-
-    const remainingMs = deadline - now();
-    if (remainingMs <= 0) {
-      throw new Error("Clerk failed to load before the timeout");
-    }
-
-    await wait(Math.min(intervalMs, remainingMs));
-    return checkClerk();
-  };
-
-  return checkClerk();
+  return new Promise((resolve, reject) => {
+    const stop = watch(clerk, (value) => {
+      if (value?.loaded !== true) return;
+      clearTimeout(timer);
+      stop();
+      resolve(value);
+    });
+    const timer = setTimeout(() => {
+      stop();
+      reject(new Error("Clerk failed to load before the timeout"));
+    }, timeoutMs);
+  });
 }
 
 // ナビゲーションガード：Clerkの認証を確認
 export async function navigationGuard(
   to: Pick<RouteLocationNormalized, "meta" | "name">,
   _from: RouteLocationNormalized,
-  waitForClerkFn: () => Promise<ClerkClient> = waitForClerk,
+  waitForClerkFn: () => Promise<ClerkClient> = () => waitForClerk(),
 ) {
   const requiresAuth = to.meta.requiresAuth === true;
   const requiresAdmin = to.meta.requiresAdmin === true;

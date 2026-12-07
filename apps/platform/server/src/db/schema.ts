@@ -1,4 +1,3 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-orm/arktype";
 import { index, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const activity = sqliteTable(
@@ -16,10 +15,5 @@ export const activity = sqliteTable(
     index("activity_date_user_id_period_idx").on(table.date, table.userId, table.period),
   ],
 );
-
-export const selectActivitySchema = createSelectSchema(activity);
-export const insertActivitySchema = createInsertSchema(activity, {
-  period: (schema) => schema.moreThan(0),
-});
 
 export type ActivityType = typeof activity.$inferSelect;

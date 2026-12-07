@@ -64,6 +64,7 @@ export default new Hono<{ Bindings: Env }>() //
   .route("/api/webhooks", webhooks)
   .basePath("/api")
   .get("/status", (c) => {
+    c.header("Cache-Control", "public, max-age=60");
     return c.json({ version: getPublicVersion(c.env.CF_VERSION_METADATA) });
   })
   .use("*", (c, next) => {

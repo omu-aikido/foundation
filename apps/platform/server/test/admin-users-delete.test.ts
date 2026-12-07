@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
+import type { AdminEnv } from "../src/middleware/admin";
 
 const deleteWhereMock = mock(async () => {});
 const dbDeleteMock = mock(() => ({ where: deleteWhereMock }));
@@ -41,7 +42,15 @@ await mock.module("../src/lib/observability", () => ({
   notify: notifyMock,
 }));
 
-const { default: usersApp } = await import("../src/app/admin/users");
+const { Hono } = await import("hono");
+const { Role } = await import("record-domain");
+const { default: adminUsersApp } = await import("../src/app/admin/users");
+const usersApp = new Hono<AdminEnv>()
+  .use(async (c, next) => {
+    c.set("adminRole", Role.ADMIN);
+    await next();
+  })
+  .route("/", adminUsersApp);
 const testEnv = {
   CLERK_SECRET_KEY: "test-secret",
 } as Env;
@@ -71,6 +80,7 @@ describe("DELETE /:userId", () => {
     expect(res.status).toBe(200);
     expect(json).toEqual({ success: true });
     expect(clerkUsers.deleteUser).toHaveBeenCalledWith("target-user");
+    expect(clerkUsers.getUser.mock.calls).toEqual([["target-user"]]);
     expect(dbDeleteMock).toHaveBeenCalledTimes(1);
     expect(deleteWhereMock).toHaveBeenCalledTimes(1);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { validateProfileImage } from "../../src/composable/profileImage";
+import { avatarSrc, validateProfileImage } from "../../src/composable/profileImage";
 
 describe("validateProfileImage", () => {
   test("accepts a 2 MiB PNG", () => {
@@ -23,5 +23,18 @@ describe("validateProfileImage", () => {
     expect(validateProfileImage(file)).toBe(
       "プロフィール画像は PNG・JPEG・WebP 形式を選択してください",
     );
+  });
+});
+
+describe("avatarSrc", () => {
+  test("requests a resized square from Clerk's image CDN", () => {
+    expect(avatarSrc("https://img.clerk.com/abc", 40)).toBe(
+      "https://img.clerk.com/abc?width=80&height=80&fit=crop",
+    );
+  });
+
+  test("leaves other URLs untouched", () => {
+    expect(avatarSrc("https://example.com/a.png", 40)).toBe("https://example.com/a.png");
+    expect(avatarSrc("", 40)).toBe("");
   });
 });

@@ -162,17 +162,20 @@ async function verifyTurnstile(input: {
   }
 }
 
-async function moderate(env: ContactEnv, data: ContactFields) {
+async function moderate(env: ContactEnv, data: ContactFields, timeoutMs: number) {
   try {
-    const result = await env.AI.run("@cf/ibm-granite/granite-4.0-h-micro", {
-      messages: [
-        { role: "system", content: MODERATION_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: `評価対象:\nname: ${data.name}\nsubject: ${data.subject}\nbody: ${data.body}`,
-        },
-      ],
-    });
+    const result = await withTimeout(
+      env.AI.run("@cf/ibm-granite/granite-4.0-h-micro", {
+        messages: [
+          { role: "system", content: MODERATION_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: `評価対象:\nname: ${data.name}\nsubject: ${data.subject}\nbody: ${data.body}`,
+          },
+        ],
+      }),
+      timeoutMs,
+    );
     return {
       masked: (result.response ?? "unsafe").toLowerCase().includes("unsafe"),
       degraded: false,
@@ -283,7 +286,7 @@ async function handleContact(
   }
 
   const { "cf-turnstile-response": _token, ...data } = parsed.data;
-  const moderation = await moderate(env, data);
+  const moderation = await moderate(env, data, timeoutMs);
   const artifacts = buildContactArtifacts({
     uid: context.get("requestId"),
     masked: moderation.masked,

@@ -14,6 +14,7 @@ describe("GET /api/status", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("X-Record-Version")).toBe("a1b2c3d");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
     expect(await response.json()).toEqual({
       version: {
         id: "7c119265-a520-440e-be2d-ec5cce748393",

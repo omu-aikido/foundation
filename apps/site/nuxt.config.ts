@@ -78,7 +78,6 @@ export default defineNuxtConfig({
         { rel: "sitemap", href: "/sitemap-index.xml" },
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon-180x180.png" },
-        { rel: "preconnect", href: "https://challenges.cloudflare.com" },
       ],
     },
   },
@@ -96,6 +95,7 @@ export default defineNuxtConfig({
       cors: false,
       headers: { "Cache-Control": "no-store" },
     },
+    "/": { noScripts: true },
     "/404": { noScripts: true },
     "/about": { noScripts: true },
     "/about/aikido": { noScripts: true },
@@ -132,6 +132,9 @@ export default defineNuxtConfig({
   sitemap: {
     exclude: ["/api/**", "/404"],
   },
+  features: {
+    inlineStyles: false,
+  },
   experimental: {
     payloadExtraction: false,
     viewTransition: true,
@@ -144,9 +147,6 @@ export default defineNuxtConfig({
         launchEditor: "zed",
       }) as unknown as NuxtVitePlugin,
     ],
-    optimizeDeps: {
-      include: ["arktype"],
-    },
     build: {
       rolldownOptions: {
         // ゾーンの WAF は URL に `s3` を含むリクエストを 403 にする。base64 のハッシュは
@@ -177,7 +177,6 @@ export default defineNuxtConfig({
         subsets: ["japanese", "latin"],
         global: true,
       },
-      { name: "Fira Code", weights: [400] },
     ],
   },
 });

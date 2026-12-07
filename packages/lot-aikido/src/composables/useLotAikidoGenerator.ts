@@ -40,7 +40,6 @@ export function useGenerator() {
   const negative: Ref<string[]> = ref([]);
   const seed: Ref<number> = ref(0);
   const techniques: Ref<WazaType[]> = ref([]);
-  const isInitialized = ref(false);
   const hasSeedInUrl = queryString(route.query.seed) !== undefined;
 
   function initFromUrl() {
@@ -52,11 +51,9 @@ export function useGenerator() {
     positive.value = queryString(query.positive)?.split(",") ?? [];
     negative.value = queryString(query.negative)?.split(",") ?? [];
     seed.value = hasSeedInUrl ? Number(query.seed) || 0 : 0;
-    isInitialized.value = true;
   }
 
   function syncToUrl() {
-    if (!isInitialized.value) return;
     const query: Record<string, string> = {};
     if (rank.value !== DEFAULT_RANK) query.rank = String(rank.value);
     if (filter.value !== DEFAULT_FILTER) query.filter = filter.value;
@@ -105,16 +102,9 @@ export function useGenerator() {
     return true;
   }
 
-  watch(
-    [rank, filter, count, sortEnabled, positive, negative],
-    () => {
-      if (isInitialized.value) generate();
-    },
-    { deep: true },
-  );
-
   initFromUrl();
   generate();
+  watch([rank, filter, count, sortEnabled, positive, negative], generate, { deep: true });
   onMounted(() => {
     if (!hasSeedInUrl) shuffle();
   });
