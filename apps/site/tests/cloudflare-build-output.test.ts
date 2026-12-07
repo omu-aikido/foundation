@@ -56,6 +56,10 @@ describe("Cloudflare Build Output", () => {
     );
     expect(assetHeaderFile).toContain("Content-Security-Policy: default-src 'self'");
     expect(assetHeaderFile).toContain("X-Content-Type-Options: nosniff");
+    expect(assetHeaderFile).toContain(
+      "/_nuxt/*\n  Cache-Control: public, max-age=31536000, immutable",
+    );
+    expect(assetHeaderFile).toContain("/images/*\n  Cache-Control: public, max-age=86400");
     const rootConfig = JSON.parse(await readFile(join(outputDir, "config.json"), "utf8"));
     const workerConfig = JSON.parse(
       await readFile(join(outputDir, "workers/default/worker.config.json"), "utf8"),

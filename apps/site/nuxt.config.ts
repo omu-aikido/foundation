@@ -133,6 +133,10 @@ export default defineNuxtConfig({
   sitemap: {
     exclude: ["/api/**", "/404"],
   },
+  // @nuxt/fonts の @font-face（約 200 KB）を各 HTML に埋め込まず、キャッシュできる CSS として配信する。
+  features: {
+    inlineStyles: false,
+  },
   experimental: {
     payloadExtraction: false,
     viewTransition: true,

@@ -80,6 +80,12 @@ export async function writeCloudflareBuildOutput({
     "/licenses.txt",
     "  Content-Type: text/plain; charset=utf-8",
     "",
+    "/_nuxt/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+    "/images/*",
+    "  Cache-Control: public, max-age=86400, stale-while-revalidate=604800",
+    "",
   ].join("\n");
 
   await writeFile(join(absolutePublicDir, "_headers"), headersFile);
