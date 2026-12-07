@@ -67,18 +67,34 @@ function normalizeProfileMetadata(
   };
 }
 
-export const getProfile = async (
-  c: Context<{
-    Bindings: Env;
-  }>,
+// The session token carries `metadata` (public_metadata) as a custom claim. A token minted
+// before the webhook set the metadata has no role, so read Clerk then.
+function claimedMetadata(claims: unknown): Record<string, unknown> | undefined {
+  if (typeof claims !== "object" || claims === null) return undefined;
+  const metadata = (claims as Record<string, unknown>).metadata;
+  if (typeof metadata !== "object" || metadata === null || Array.isArray(metadata)) {
+    return undefined;
+  }
+  return "role" in metadata ? (metadata as Record<string, unknown>) : undefined;
+}
+
+/**
+ * Reads the signed-in user's profile from the session claims, falling back to Clerk.
+ * Pass `fresh` before writing the metadata back: claims lag an update until the token refreshes.
+ */
+export const getProfile = async <E extends { Bindings: Env }>(
+  c: Context<E>,
+  options: { fresh?: boolean } = {},
 ) => {
   const auth = getAuth(c);
   if (!auth.isAuthenticated) return null;
 
-  const clerkClient = createClerkClient({ secretKey: c.env.CLERK_SECRET_KEY });
-  const user = await clerkClient.users.getUser(auth.userId);
+  const metadata =
+    (!options.fresh && claimedMetadata(auth.sessionClaims)) ||
+    (await createClerkClient({ secretKey: c.env.CLERK_SECRET_KEY }).users.getUser(auth.userId))
+      .publicMetadata;
 
-  const profile = AccountMetadata(normalizeProfileMetadata(user.publicMetadata));
+  const profile = AccountMetadata(normalizeProfileMetadata(metadata));
   if (profile instanceof ArkErrors) return null;
 
   return profile;
