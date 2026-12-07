@@ -33,7 +33,7 @@
 <template>
   <div :class="page" data-testid="not-found-page">
     <div :class="content">
-      <img src="../assets/404 NotFound.png" alt="404 Not Found" :class="illustration" />
+      <img src="../assets/404 NotFound.webp" alt="404 Not Found" :class="illustration" />
       <h1 :class="heading">ページが見つかりません</h1>
       <p :class="lead">お探しのページは存在しないか、移動した可能性があります。</p>
       <RouterLink to="/" :class="homeLink"> トップに戻る </RouterLink>

@@ -2,7 +2,7 @@
   <div v-if="hasError" :class="page" data-testid="error-boundary">
     <div :class="content">
       <img
-        src="../../assets/500 InternalServerError.png"
+        src="../../assets/500 InternalServerError.webp"
         alt="500 Internal Server Error"
         :class="illustration"
       />
