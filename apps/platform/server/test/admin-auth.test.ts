@@ -16,7 +16,9 @@ await mock.module("@clerk/hono", () => ({
   },
 }));
 
-const getProfileMock = mock(async () => ({ role: "admin" }));
+const getProfileMock = mock(async (_c: unknown, _options?: { fresh?: boolean }) => ({
+  role: "admin",
+}));
 await mock.module("../src/clerk/profile", () => ({
   getProfile: getProfileMock,
 }));
@@ -25,7 +27,8 @@ const { ensureAdmin } = await import("../src/middleware/admin");
 
 const app = new Hono<{ Bindings: Env }>()
   .use("*", ensureAdmin)
-  .get("/", (c) => c.json({ ok: true }));
+  .get("/", (c) => c.json({ ok: true }))
+  .delete("/", (c) => c.json({ ok: true }));
 
 describe("ensureAdmin", () => {
   beforeEach(() => {
@@ -38,6 +41,17 @@ describe("ensureAdmin", () => {
     });
 
     expect(response.status).toBe(200);
+    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ fresh: false });
+  });
+
+  test("re-reads the role from Clerk before a write", async () => {
+    const response = await app.request("http://localhost/", {
+      method: "DELETE",
+      headers: { "x-token-type": "session_token" },
+    });
+
+    expect(response.status).toBe(200);
+    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ fresh: true });
   });
 
   test("rejects a machine token before profile lookup", async () => {
