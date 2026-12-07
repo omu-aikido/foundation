@@ -58,7 +58,7 @@
     </div>
 
     <div v-else :class="results">
-      <div :class="tableWrap">
+      <div v-if="isWide" :class="tableWrap">
         <table :class="usersTable">
           <thead :class="tableHead">
             <tr>
@@ -155,7 +155,13 @@
                   :class="userLink"
                   @click.stop
                 >
-                  <img :src="user.imageUrl" alt="" :class="rowAvatar" />
+                  <img
+                    :src="avatarSrc(user.imageUrl, 24)"
+                    alt=""
+                    :class="rowAvatar"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span :class="userIdentity">
                     <span :class="userName">{{ user.lastName }} {{ user.firstName }}</span>
                     <small :class="sub">{{ user.emailAddress }}</small>
@@ -187,7 +193,7 @@
         </table>
       </div>
 
-      <div :class="cards">
+      <div v-else :class="cards">
         <button
           v-for="user in sortedUsers"
           :key="user.id"
@@ -196,7 +202,13 @@
           @click="openUser(user.id)"
         >
           <div :class="cardHeader">
-            <img :src="user.imageUrl" alt="" :class="cardAvatar" />
+            <img
+              :src="avatarSrc(user.imageUrl, 40)"
+              alt=""
+              :class="cardAvatar"
+              loading="lazy"
+              decoding="async"
+            />
             <div :class="cardIdentity">
               <div :class="userName">{{ user.lastName }} {{ user.firstName }}</div>
               <div :class="email">{{ user.emailAddress }}</div>
@@ -231,7 +243,9 @@
         </button>
       </div>
 
-      <div v-if="sortedUsers.length === 0" :class="emptyCards">ユーザーが見つかりませんでした</div>
+      <div v-if="!isWide && sortedUsers.length === 0" :class="emptyCards">
+        ユーザーが見つかりませんでした
+      </div>
     </div>
   </AdminPageLayout>
 </template>
@@ -245,6 +259,7 @@
   import { queryKeys } from "@/lib/queryKeys";
   import { useQuery } from "@tanstack/vue-query";
   import { type AdminUserType, formatDateSlash, grade as gradeOptions, Role } from "record-domain";
+  import { avatarSrc } from "@/composable/profileImage";
   import { computed, onUnmounted, ref, watch } from "vue";
   import { RouterLink, useRouter } from "vue-router";
 
@@ -454,7 +469,15 @@
   });
   const retryButton = [action({ tone: "secondary" }), css({ mt: "3" })];
   const results = css({ w: "full" });
-  const tableWrap = css({ display: { base: "none", md: "block" }, overflowX: "auto" });
+  // テーブルとカードの両方を描画しない。md 以上（48rem）でテーブル。
+  const wideQuery = window.matchMedia("(min-width: 48rem)");
+  const isWide = ref(wideQuery.matches);
+  const onWideChange = (event: MediaQueryListEvent) => {
+    isWide.value = event.matches;
+  };
+  wideQuery.addEventListener("change", onWideChange);
+  onUnmounted(() => wideQuery.removeEventListener("change", onWideChange));
+  const tableWrap = css({ overflowX: "auto" });
   const usersTable = table();
   const tableHead = css({
     borderBottomWidth: "1px",
@@ -517,7 +540,7 @@
   const userIdentity = css({ display: "flex", flexDirection: "column" });
   const userName = css({ fontWeight: "medium", color: "text" });
   const emptyCell = css({ p: "12", color: "subtext", textAlign: "center" });
-  const cards = css({ display: { base: "flex", md: "none" }, flexDirection: "column", gap: "3" });
+  const cards = css({ display: "flex", flexDirection: "column", gap: "3" });
   const userCard = [
     panel(),
     css({ display: "flex", flexDirection: "column", gap: "4", textAlign: "left" }),
@@ -543,7 +566,6 @@
     borderRadius: "md",
   });
   const emptyCards = css({
-    display: { md: "none" },
     py: "12",
     color: "subtext",
     textAlign: "center",

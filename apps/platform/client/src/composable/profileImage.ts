@@ -12,3 +12,19 @@ export function validateProfileImage(file: File): string | null {
 
   return null;
 }
+
+/** Asks Clerk's image CDN for a square avatar at twice the displayed size instead of the original. */
+export function avatarSrc(imageUrl: string, displaySize: number): string {
+  let url: URL;
+  try {
+    url = new URL(imageUrl);
+  } catch {
+    return imageUrl;
+  }
+  if (url.hostname !== "img.clerk.com") return imageUrl;
+  const size = String(displaySize * 2);
+  url.searchParams.set("width", size);
+  url.searchParams.set("height", size);
+  url.searchParams.set("fit", "crop");
+  return url.toString();
+}

@@ -123,11 +123,16 @@
   import { css } from "styled-system/css";
   import { action } from "styled-system/recipes";
   import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
+  import { useClerk } from "@clerk/vue";
 
   const profileFormSchema = AccountMetadata.omit("role");
   type ProfileFormData = typeof profileFormSchema.infer;
 
   const queryClient = useQueryClient();
+  const clerk = useClerk();
+  const refreshSessionToken = async () => {
+    await clerk.value?.session?.getToken({ skipCache: true }).catch(() => null);
+  };
 
   const isEditing = ref(false);
   const message = ref("");
@@ -180,7 +185,11 @@
       return res.json();
     },
     onSuccess: (responseData) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.user.clerk.profile() });
+      // サーバーはセッショントークンの metadata クレームからプロフィールを読む。
+      // トークンを更新してから、プロフィールに依存する稽古回数を取り直す。
+      void refreshSessionToken().then(() =>
+        queryClient.invalidateQueries({ queryKey: queryKeys.user.record.count(), exact: true }),
+      );
 
       if (
         typeof responseData === "object" &&
@@ -191,6 +200,9 @@
         const validatedProfile = AccountMetadata(responseData.profile);
         if (validatedProfile instanceof ArkErrors) {
           if (import.meta.env.DEV) console.error("Invalid updated profile response");
+          void refreshSessionToken().then(() =>
+            queryClient.invalidateQueries({ queryKey: queryKeys.user.clerk.profile() }),
+          );
         } else {
           queryClient.setQueryData(queryKeys.user.clerk.profile(), {
             profile: validatedProfile,

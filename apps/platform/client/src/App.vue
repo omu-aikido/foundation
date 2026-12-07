@@ -3,9 +3,13 @@
   import AppFooter from "./components/pages/AppFooter.vue";
   import AppHeader from "./components/pages/AppHeader.vue";
   import ErrorBoundary from "./components/common/ErrorBoundary.vue";
-  import { VueQueryDevtools } from "@tanstack/vue-query-devtools";
+  import { defineAsyncComponent } from "vue";
 
-  const isDev = import.meta.env.DEV;
+  const VueQueryDevtools = import.meta.env.DEV
+    ? defineAsyncComponent(() =>
+        import("@tanstack/vue-query-devtools").then((module) => module.VueQueryDevtools),
+      )
+    : null;
 
   const main = css({
     flexGrow: "1",
@@ -25,6 +29,6 @@
       <RouterView />
     </main>
     <AppFooter />
-    <VueQueryDevtools v-if="isDev" />
+    <component :is="VueQueryDevtools" v-if="VueQueryDevtools" />
   </ErrorBoundary>
 </template>

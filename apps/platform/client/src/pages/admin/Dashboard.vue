@@ -22,7 +22,13 @@
             :class="row"
             @click="$router.push(`/admin/users/${user.id}`)"
           >
-            <img :src="user.imageUrl" alt="" :class="userAvatar" />
+            <img
+              :src="avatarSrc(user.imageUrl, 40)"
+              alt=""
+              :class="userAvatar"
+              loading="lazy"
+              decoding="async"
+            />
             <div :class="userText">
               <div :class="userName">{{ user.lastName }} {{ user.firstName }}</div>
               <div :class="userRole">
@@ -41,6 +47,7 @@
   import { css } from "styled-system/css";
   import { avatar } from "styled-system/recipes";
   import AdminPageLayout from "@/components/admin/AdminPageLayout.vue";
+  import { avatarSrc } from "@/composable/profileImage";
   import { computed } from "vue";
   import hc from "@/lib/honoClient";
   import { queryKeys } from "@/lib/queryKeys";

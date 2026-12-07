@@ -21,6 +21,8 @@
   type RankingResponse = InferResponseType<typeof hc.user.record.ranking.$get, 200>;
   type MenuResponse = InferResponseType<typeof hc.user.clerk.menu.$get, 200>;
   const RANKING_STALE_TIME_MS = 10_000;
+  // 先月のランキングとメニューはほぼ変わらない。記録の追加・削除時は invalidate される。
+  const SETTLED_STALE_TIME_MS = 10 * 60_000;
   const { mutateAsync: addActivity } = useAddActivity();
   const activityLoading = ref(false);
   const activityError = ref<string | null>(null);
@@ -83,8 +85,6 @@
     rankingErrorRaw.value ? "当月ランキングの取得に失敗しました" : null,
   );
 
-  const rankingCardLoading = computed(() => rankingLoading.value || lastMonthRankingLoading.value);
-
   const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
   const jstNow = new Date(Date.now() + JST_OFFSET_MS);
   const jstYear = jstNow.getUTCFullYear();
@@ -92,11 +92,7 @@
   const lastMonthYear = jstMonth === 1 ? jstYear - 1 : jstYear;
   const lastMonthMonth = jstMonth === 1 ? 12 : jstMonth - 1;
 
-  const {
-    data: lastMonthRankingDataRaw,
-    isLoading: lastMonthRankingLoading,
-    error: lastMonthRankingErrorRaw,
-  } = useQuery({
+  const { data: lastMonthRankingDataRaw, error: lastMonthRankingErrorRaw } = useQuery({
     queryKey: [...queryKeys.user.record.ranking(), lastMonthYear, lastMonthMonth],
     queryFn: async () => {
       const res = await hc.user.record.ranking.$get({
@@ -105,8 +101,8 @@
       if (!res.ok) throw new Error("Failed to fetch last month ranking");
       return res.json() as Promise<RankingResponse>;
     },
-    staleTime: RANKING_STALE_TIME_MS,
-    refetchOnWindowFocus: true,
+    staleTime: SETTLED_STALE_TIME_MS,
+    refetchOnWindowFocus: false,
   });
   const lastMonthRankingData = computed(() => lastMonthRankingDataRaw.value ?? null);
   const lastMonthRankingError = computed(() =>
@@ -119,6 +115,8 @@
       if (!res.ok) throw new Error("Failed to fetch menu");
       return res.json() as Promise<MenuResponse>;
     },
+    staleTime: SETTLED_STALE_TIME_MS,
+    refetchOnWindowFocus: false,
   });
   const menuItems = computed(() => menuData.value?.menu ?? []);
   const handleAddActivity = async (date: string, period: number) => {
@@ -268,7 +266,7 @@
         <RankingCard
           :current-ranking="rankingData"
           :last-month-ranking="lastMonthRankingData"
-          :loading="rankingCardLoading"
+          :loading="rankingLoading"
           :current-error="currentRankingError"
           :last-month-error="lastMonthRankingError"
         />
