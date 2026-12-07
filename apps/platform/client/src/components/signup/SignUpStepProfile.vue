@@ -1,6 +1,6 @@
 <template>
-  <div class="stack">
-    <div class="gap-4 grid grid-cols-2">
+  <div :class="stack">
+    <div :class="columns">
       <UiSelect
         id="year"
         name="year"
@@ -57,30 +57,30 @@
       @update:model-value="onUpdate('birthday', $event ?? '')"
     />
 
-    <div class="gap-2 flex items-center">
+    <div :class="consent">
       <input
         id="legalAccepted"
         type="checkbox"
         :checked="formValues.legalAccepted"
         :disabled="isSignUpCreated"
-        class="w-4 h-4 rounded-sm border-overlay1 accent-blue-500 border"
+        :class="checkbox"
         @change="onUpdate('legalAccepted', ($event.target as HTMLInputElement).checked)"
       />
-      <label for="legalAccepted" class="text-sub">
+      <label for="legalAccepted" :class="consentLabel">
         利用規約とプライバシーポリシーに同意します。
       </label>
     </div>
-    <p v-if="formErrors.legalAccepted" class="text-sm text-red-500">
+    <p v-if="formErrors.legalAccepted" :class="errorText">
       {{ formErrors.legalAccepted }}
     </p>
 
     <div id="clerk-captcha" />
 
-    <div class="pt-2 flex justify-between">
-      <button type="button" class="btn-secondary" :disabled="isSignUpCreated" @click="prevStep">
+    <div :class="actions">
+      <button type="button" :class="backButton" :disabled="isSignUpCreated" @click="prevStep">
         戻る
       </button>
-      <button type="submit" class="btn-primary" :disabled="!canSubmit">
+      <button type="submit" :class="submitButton" :disabled="!canSubmit">
         {{ isSignUpCreated ? "登録中..." : "登録" }}
       </button>
     </div>
@@ -89,6 +89,8 @@
 
 <script setup lang="ts">
   import { grade as gradeOptions, year as yearOptions } from "record-domain";
+  import { css } from "styled-system/css";
+  import { action } from "styled-system/recipes";
 
   import Input from "@/components/ui/UiInput.vue";
   import UiSelect from "@/components/ui/UiSelect.vue";
@@ -123,4 +125,26 @@
     label: option.name,
     value: option.grade,
   }));
+
+  const stack = css({ display: "flex", flexDirection: "column", gap: "4" });
+  const columns = css({
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "4",
+  });
+  const consent = css({ display: "flex", alignItems: "center", gap: "2" });
+  const checkbox = css({
+    w: "4",
+    h: "4",
+    borderRadius: "sm",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "overlay.1",
+    accentColor: "blue.500",
+  });
+  const consentLabel = css({ textStyle: "sub", color: "subtext" });
+  const errorText = css({ fontSize: "sm", lineHeight: "sm", color: "red.500" });
+  const actions = css({ display: "flex", justifyContent: "space-between", pt: "2" });
+  const backButton = action({ tone: "secondary" });
+  const submitButton = action({ tone: "primary" });
 </script>

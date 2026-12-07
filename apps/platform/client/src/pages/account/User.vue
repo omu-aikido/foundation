@@ -1,24 +1,23 @@
 <template>
-  <div class="max-w-7xl p-4 stack gap-6 mx-auto">
-    <div class="bg-surface0 rounded-xl shadow-sm border-overlay0 p-6 border">
+  <div :class="page">
+    <div :class="card">
       <UserHeader :user="user" @updated="fetchUser" />
 
-      <hr class="my-6 border-overlay0 border-t border-none" />
+      <hr :class="divider" />
 
       <ProfileCard />
 
-      <UiStatus v-if="errorMessage" status="error" :message="errorMessage" class="alert-error" />
-      <div v-if="successMessage" class="alert-success">{{ successMessage }}</div>
-      <div class="mt-4 pt-4 border-overlay0 border-t">
-        <p class="text-sub">
+      <UiStatus v-if="errorMessage" status="error" :message="errorMessage" :class="errorAlert" />
+      <div v-if="successMessage" :class="successAlert">{{ successMessage }}</div>
+      <div :class="footer">
+        <p :class="sub">
           メールアドレス・パスワード変更などは
           <a
-            class="text-blue-500 font-medium inline-flex items-center break-all no-underline hover:underline"
+            :class="accountLink"
             href="https://accounts.omu-aikido.com/user"
             target="_blank"
             rel="noopener noreferrer"
-            >こちら
-            <div class="i-lucide:square-arrow-out-up-right sq-3 ml-0.5 inline-block" /> </a
+            >こちら <IconLucideSquareArrowOutUpRight :class="linkIcon" /> </a
           >&MediumSpace;から。
         </p>
       </div>
@@ -27,7 +26,10 @@
 </template>
 
 <script setup lang="ts">
+  import IconLucideSquareArrowOutUpRight from "~icons/lucide/square-arrow-out-up-right";
   import { computed } from "vue";
+  import { css } from "styled-system/css";
+  import { alert } from "styled-system/recipes";
   import hc from "@/lib/honoClient";
   import ProfileCard from "@/components/account/ProfileCard.vue";
   import { queryKeys } from "@/lib/queryKeys";
@@ -35,7 +37,6 @@
   import { useQuery } from "@tanstack/vue-query";
   import UserHeader from "@/components/account/UserHeader.vue";
 
-  // Queries
   const {
     data: userData,
     error: queryError,
@@ -56,4 +57,48 @@
   const successMessage = computed(() => "");
 
   const fetchUser = () => refetch();
+
+  const page = css({
+    maxW: "7xl",
+    p: "4",
+    display: "flex",
+    flexDirection: "column",
+    gap: "6",
+    mx: "auto",
+  });
+  const card = css({
+    bg: "surface.0",
+    borderRadius: "xl",
+    boxShadow: "sm",
+    borderColor: "overlay.0",
+    p: "6",
+    borderWidth: "1px",
+    borderStyle: "solid",
+  });
+  const divider = css({
+    my: "6",
+    borderColor: "overlay.0",
+    borderTopWidth: "1px",
+    borderStyle: "none",
+  });
+  const errorAlert = alert({ tone: "error" });
+  const successAlert = alert({ tone: "success" });
+  const footer = css({
+    mt: "4",
+    pt: "4",
+    borderColor: "overlay.0",
+    borderTopWidth: "1px",
+    borderTopStyle: "solid",
+  });
+  const sub = css({ textStyle: "sub", color: "subtext" });
+  const accountLink = css({
+    color: "blue.500",
+    fontWeight: "medium",
+    display: "inline-flex",
+    alignItems: "center",
+    wordBreak: "break-all",
+    textDecoration: "none",
+    _hover: { textDecorationLine: "underline" },
+  });
+  const linkIcon = css({ w: "3", h: "3", ml: "0.5", display: "inline-block" });
 </script>

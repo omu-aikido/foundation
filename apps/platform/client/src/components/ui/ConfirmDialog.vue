@@ -1,4 +1,8 @@
 <script setup lang="ts">
+  import IconLucideTriangleAlert from "~icons/lucide/triangle-alert";
+  import { css } from "styled-system/css";
+  import { action, alert } from "styled-system/recipes";
+
   import UiDialog from "./UiDialog.vue";
 
   interface Props {
@@ -21,6 +25,33 @@
     loading: false,
   });
   const emit = defineEmits<Emits>();
+
+  const content = css({
+    maxW: "96",
+    borderRadius: "2xl",
+    bg: "surface.0",
+    p: "6",
+    boxShadow: "xl",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "currentColor",
+  });
+  const heading = css({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: "2",
+    fontSize: "lg",
+    lineHeight: "lg",
+    fontWeight: "bold",
+    color: "text",
+  });
+  const icon = css({ w: "6", h: "6" });
+  const descriptionText = css({ mt: "2", textStyle: "sub", color: "subtext" });
+  const body = css({ mt: "6", display: "flex", flexDirection: "column", gap: "3" });
+  const errorAlert = [alert({ tone: "error" }), css({ mt: "0" })];
+  const buttons = css({ display: "flex", justifyContent: "flex-end", gap: "3" });
+  const cancelButton = action({ tone: "secondary" });
+  const confirmButton = action({ tone: "danger" });
 </script>
 
 <template>
@@ -28,26 +59,26 @@
     :open="open"
     :title="title"
     :description="description"
-    content-class="max-w-96 rounded-2xl bg-surface0 p-6 shadow-xl border-border border"
+    :content-class="content"
     test-id="confirm-dialog"
     @update:open="!$event && emit('cancel')"
   >
     <template #title>
-      <h2 class="text-lg font-bold text gap-2 flex-inline items-center" data-testid="confirm-title">
-        <span class="i-lucide:triangle-alert sq-6" />
+      <h2 :class="heading" data-testid="confirm-title">
+        <IconLucideTriangleAlert :class="icon" />
         {{ title }}
       </h2>
     </template>
     <template #description>
-      <p class="mt-2 text-sub">{{ description }}</p>
+      <p :class="descriptionText">{{ description }}</p>
     </template>
 
-    <div class="mt-6 gap-3 flex flex-col">
-      <p v-if="props.error" class="alert-error mt-0" role="alert">{{ props.error }}</p>
-      <div class="gap-3 flex justify-end">
+    <div :class="body">
+      <p v-if="props.error" :class="errorAlert" role="alert">{{ props.error }}</p>
+      <div :class="buttons">
         <button
           type="button"
-          class="btn-secondary"
+          :class="cancelButton"
           autofocus
           :disabled="props.loading"
           data-testid="cancel-btn"
@@ -57,7 +88,7 @@
         </button>
         <button
           type="button"
-          class="btn-danger"
+          :class="confirmButton"
           :disabled="props.loading"
           data-testid="confirm-btn"
           @click="emit('confirm')"

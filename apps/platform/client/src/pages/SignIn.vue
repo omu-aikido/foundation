@@ -4,9 +4,9 @@
   </Show>
 
   <Show when="signed-out">
-    <AuthFlowLayout class="card max-w-md mx-auto h-full w-full">
+    <AuthFlowLayout :class="card">
       <template #heading>
-        <h1 class="heading-1">サインイン</h1>
+        <h1 :class="heading">サインイン</h1>
       </template>
 
       <form v-if="needsVerification" @submit.prevent="handleVerifyCode">
@@ -18,12 +18,12 @@
           required
           placeholder="認証コードを入力"
         />
-        <p class="text-sub mt-2">{{ email }} に認証コードを送信しました</p>
+        <p :class="codeSent">{{ email }} に認証コードを送信しました</p>
 
-        <div v-if="error" class="mt-4 text-base text-red-500">
+        <div v-if="error" :class="errorBlock">
           <p>{{ error }}</p>
         </div>
-        <button type="submit" class="btn-primary mt-4 w-full" :disabled="isLoading">
+        <button type="submit" :class="verifyButton" :disabled="isLoading">
           {{ isLoading ? "認証中..." : "認証" }}
         </button>
       </form>
@@ -40,12 +40,12 @@
           placeholder="example@mail.com"
         />
 
-        <div class="mt-4 user-select-none">
-          <div class="mb-1.5 text-xs flex items-center">
-            <label for="password" class="form-label">パスワード</label>
+        <div :class="passwordField">
+          <div :class="passwordHeader">
+            <label for="password" :class="label">パスワード</label>
             <a
               href="https://accounts.omu-aikido.com/sign-in/"
-              class="text-base text-subtext ml-auto inline-block underline underline-offset-4 hover:underline"
+              :class="forgotLink"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -61,15 +61,15 @@
           />
         </div>
 
-        <div v-if="error" class="mt-4 text-base text-red-500">
+        <div v-if="error" :class="errorBlock">
           <p>{{ error }}</p>
-          <div class="mt-4 text-base text-subtext">
+          <div :class="fallback">
             サインインに失敗する場合は、
             <a
               href="https://accounts.omu-aikido.com"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-blue-500 hover:text-blue-600 underline underline-offset-4"
+              :class="link"
             >
               こちら
             </a>
@@ -77,7 +77,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn-primary mt-6 w-full" :disabled="isLoading">
+        <button type="submit" :class="signInButton" :disabled="isLoading">
           {{ isLoading ? "サインイン中..." : "サインイン" }}
         </button>
       </form>
@@ -85,12 +85,12 @@
       <template #alternative>
         <button
           type="button"
-          class="btn text-white w-full bg-[#5865f2] hover:bg-[#4752c4]"
+          :class="discordButton"
           :disabled="isLoading"
           @click="handleSignInWithDiscord"
         >
           <svg
-            class="sq-5 mr-2"
+            :class="discordIcon"
             aria-hidden="true"
             focusable="false"
             xmlns="http://www.w3.org/2000/svg"
@@ -122,15 +122,10 @@
       </template>
 
       <template #continuation>
-        <div class="text-base text-subtext text-center">
+        <div :class="continuation">
           まだアカウントがありませんか?
           <br />
-          <RouterLink
-            to="/sign-up"
-            class="text-blue-500 hover:text-blue-600 underline underline-offset-4"
-          >
-            サインアップ
-          </RouterLink>
+          <RouterLink to="/sign-up" :class="link"> サインアップ </RouterLink>
         </div>
       </template>
     </AuthFlowLayout>
@@ -139,6 +134,8 @@
 
 <script setup lang="ts">
   import { Show } from "@clerk/vue";
+  import { css } from "styled-system/css";
+  import { action, panel } from "styled-system/recipes";
   import { onMounted, ref, watch } from "vue";
   import { useRoute, useRouter } from "vue-router";
 
@@ -165,6 +162,42 @@
   } = useSignIn();
   const { isAuthenticated } = useAuth();
   const redirectUrl = ref("/");
+
+  const card = [panel(), css({ w: "full", maxW: "md", h: "full", mx: "auto" })];
+  const heading = css({ textStyle: "heading1", color: "text" });
+  const codeSent = css({ mt: "2", textStyle: "sub", color: "subtext" });
+  const errorBlock = css({ mt: "4", color: "red.500" });
+  const verifyButton = [action({ tone: "primary" }), css({ mt: "4", w: "full" })];
+  const passwordField = css({ mt: "4" });
+  const passwordHeader = css({
+    display: "flex",
+    alignItems: "center",
+    mb: "1.5",
+    fontSize: "xs",
+    lineHeight: "xs",
+  });
+  const label = css({ textStyle: "label", color: "subtext" });
+  const forgotLink = css({
+    display: "inline-block",
+    ml: "auto",
+    color: "subtext",
+    textDecorationLine: "underline",
+    textUnderlineOffset: "4px",
+  });
+  const fallback = css({ mt: "4", color: "subtext" });
+  const link = css({
+    color: "blue.500",
+    textDecorationLine: "underline",
+    textUnderlineOffset: "4px",
+    _hover: { color: "blue.600" },
+  });
+  const signInButton = [action({ tone: "primary" }), css({ mt: "6", w: "full" })];
+  const discordButton = [
+    action(),
+    css({ w: "full", color: "white", bg: "discord", _hover: { bg: "discordHover" } }),
+  ];
+  const discordIcon = css({ w: "5", h: "5", mr: "2" });
+  const continuation = css({ color: "subtext", textAlign: "center" });
 
   const handleSuccessfulSignIn = () => {
     setTimeout(() => {

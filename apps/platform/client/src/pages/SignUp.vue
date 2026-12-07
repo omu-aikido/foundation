@@ -1,7 +1,7 @@
 <template>
-  <AuthFlowLayout class="card max-w-md mx-auto h-full w-full">
+  <AuthFlowLayout :class="card">
     <template #heading>
-      <h1 class="heading-1">サインアップ</h1>
+      <h1 :class="heading">サインアップ</h1>
     </template>
 
     <template #context>
@@ -42,10 +42,7 @@
       </template>
     </form>
 
-    <div
-      v-if="formErrors.general || clerkErrors.length > 0"
-      class="gap-4 text-base text-red-500 flex flex-col"
-    >
+    <div v-if="formErrors.general || clerkErrors.length > 0" :class="errors">
       <div v-if="formErrors.general">{{ formErrors.general }}</div>
       <div v-if="clerkErrors.length > 0">
         <div v-for="(e, i) in clerkErrors" :key="i">
@@ -55,11 +52,9 @@
     </div>
 
     <template #continuation>
-      <div class="text-base text-subtext text-center">
+      <div :class="continuation">
         既にアカウントをお持ちですか？<br />
-        <RouterLink to="/sign-in" class="text-blue-500 hover:text-blue-600 underline">
-          こちら
-        </RouterLink>
+        <RouterLink to="/sign-in" :class="link"> こちら </RouterLink>
         からサインインしてください。
       </div>
     </template>
@@ -68,6 +63,8 @@
 
 <script setup lang="ts">
   import AuthFlowLayout from "@/components/auth/AuthFlowLayout.vue";
+  import { css } from "styled-system/css";
+  import { panel } from "styled-system/recipes";
   import { onMounted } from "vue";
   import ProgressIndicator from "@/components/signup/ProgressIndicator.vue";
   import SignUpStepBasic from "@/components/signup/SignUpStepBasic.vue";
@@ -75,6 +72,16 @@
   import SignUpStepProfile from "@/components/signup/SignUpStepProfile.vue";
   import { useRouter } from "vue-router";
   import { useSignUpForm } from "@/composable/useSignUpForm";
+
+  const card = [panel(), css({ w: "full", maxW: "md", h: "full", mx: "auto" })];
+  const heading = css({ textStyle: "heading1", color: "text" });
+  const errors = css({ display: "flex", flexDirection: "column", gap: "4", color: "red.500" });
+  const continuation = css({ color: "subtext", textAlign: "center" });
+  const link = css({
+    color: "blue.500",
+    textDecorationLine: "underline",
+    _hover: { color: "blue.600" },
+  });
 
   const router = useRouter();
   const currentYear = new Date().getFullYear();

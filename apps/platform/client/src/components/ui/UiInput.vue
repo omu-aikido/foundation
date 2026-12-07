@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { css } from "styled-system/css";
+  import { field } from "styled-system/recipes";
   import { computed, useAttrs, useId } from "vue";
 
   interface Props {
@@ -47,16 +49,38 @@
   defineOptions({
     inheritAttrs: false,
   });
+
+  const wrapper = css({ display: "flex", flexDirection: "column", gap: "1.5", w: "full" });
+  const label = css({ textStyle: "label", color: "subtext" });
+  const requiredMark = css({ ml: "0.5", color: "red.500" });
+  const control = css({ position: "relative", display: "flex", alignItems: "center" });
+  const input = [field(), css({ _placeholder: { color: "overlay.1" } })];
+  const invalidInput = css({
+    borderColor: "red.500/50",
+    _focus: {
+      borderColor: "red.500",
+      boxShadow: "[0 0 0 2px color-mix(in oklab, {colors.red.500} 50%, transparent)]",
+    },
+  });
+  const suffix = css({
+    position: "absolute",
+    right: "3",
+    display: "flex",
+    alignItems: "center",
+    color: "subtext",
+    pointerEvents: "none",
+  });
+  const errorText = css({ fontSize: "sm", lineHeight: "sm", color: "red.500" });
 </script>
 
 <template>
-  <div class="gap-1.5 flex w-full flex-col">
-    <label v-if="props.label" :for="inputId" class="form-label">
+  <div :class="wrapper">
+    <label v-if="props.label" :for="inputId" :class="label">
       {{ props.label }}
-      <span v-if="props.required" class="text-red-500 ml-0.5">*</span>
+      <span v-if="props.required" :class="requiredMark">*</span>
     </label>
 
-    <div class="relative flex items-center">
+    <div :class="control">
       <input
         v-bind="$attrs"
         :id="inputId"
@@ -67,22 +91,15 @@
         :required="props.required"
         :aria-invalid="props.error ? 'true' : undefined"
         :aria-describedby="describedBy"
-        :class="[
-          'input-base',
-          props.error ? 'border-red-500/50 focus:ring-red-500/50 focus:border-red-500' : '',
-        ]"
-        uno-placeholder="text-overlay1"
+        :class="[input, props.error && invalidInput]"
         @input="handleInput"
       />
-      <div
-        v-if="$slots.suffix"
-        class="right-3 text-subtext pointer-events-none absolute flex items-center"
-      >
+      <div v-if="$slots.suffix" :class="suffix">
         <slot name="suffix" />
       </div>
     </div>
 
-    <p v-if="props.error" :id="errorId" class="text-sm text-red-500" role="alert">
+    <p v-if="props.error" :id="errorId" :class="errorText" role="alert">
       {{ props.error }}
     </p>
   </div>

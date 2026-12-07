@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp build --configLoader runner",
-    "dev": "vp dev --configLoader runner",
+    "build": "panda codegen && vp build --configLoader runner",
+    "dev": "panda codegen && vp dev --configLoader runner",
     "preview": "vp preview --configLoader runner",
-    "typecheck": "tsrs --runExternalCode --noEmit -p tsconfig.vue.json && tsrs --runExternalCode --noEmit -p test/tsconfig.vue.json"
+    "typecheck": "tsrs --runExternalCode --noEmit -p tsconfig.vue.json && tsrs --runExternalCode --noEmit -p test/tsconfig.vue.json",
+    "postinstall": "panda codegen"
   },
   "dependencies": {
     "@clerk/vue": "2.5.32",
@@ -16,14 +17,16 @@
     "@tanstack/vue-query": "5.108.4",
     "arktype": "3.0.2",
     "date-fns": "4.4.0",
+    "design-tokens": "workspace:*",
     "hono": "4.13.23",
     "record-domain": "workspace:*",
     "reka-ui": "2.12.0",
-    "unocss": "66.13.1",
     "vue": "3.5.47",
     "vue-router": "5.6.1"
   },
   "devDependencies": {
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
     "@tanstack/vue-query-devtools": "6.4.7",
     "@types/bun": "1.4.5",
     "@types/node": "26.6.11",
@@ -31,6 +34,7 @@
     "@vue/tsconfig": "0.9.1",
     "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "7.0.2",
+    "unplugin-icons": "24.0.0",
     "vite": "catalog:",
     "vite-plugin-third-party-licenses": "workspace:*",
     "vite-plugin-vue-devtools": "8.2.1",

@@ -1,69 +1,62 @@
 <template>
-  <div class="py-2">
-    <div v-if="!profile" class="stack animate-pulse" data-testid="skeleton">
-      <div class="flex-between">
-        <h3 class="text-lg font-bold text">プロフィール</h3>
-        <div class="h-8 w-12 rounded-md bg-overlay-active" />
+  <div :class="container">
+    <div v-if="!profile" :class="[stack, pulse]" data-testid="skeleton">
+      <div :class="header">
+        <h3 :class="title">プロフィール</h3>
+        <div :class="skeletonButton" />
       </div>
-      <div class="gap-3 flex flex-col">
-        <div class="py-1 flex items-center justify-between">
-          <span class="text text-subtext">級段位</span>
-          <span class="text font-medium bg-overlay-active rounded-md text-transparent">五段</span>
+      <div :class="rows">
+        <div :class="row">
+          <span :class="fieldLabel">級段位</span>
+          <span :class="skeletonValue">五段</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text text-subtext">取得日</span>
-          <span class="text font-medium bg-overlay-active rounded-md text-transparent"
-            >2024/01/01</span
-          >
+        <div :class="row">
+          <span :class="fieldLabel">取得日</span>
+          <span :class="skeletonValue">2024/01/01</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text text-subtext">入部年</span>
-          <span class="text font-medium bg-overlay-active rounded-md text-transparent">2024</span>
+        <div :class="row">
+          <span :class="fieldLabel">入部年</span>
+          <span :class="skeletonValue">2024</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text text-subtext">学年</span>
-          <span class="text font-medium bg-overlay-active rounded-md text-transparent"
-            >学部4年</span
-          >
+        <div :class="row">
+          <span :class="fieldLabel">学年</span>
+          <span :class="skeletonValue">学部4年</span>
         </div>
       </div>
     </div>
 
-    <div v-else-if="!isEditing" class="stack">
-      <div
-        v-if="needsProfileCompletion"
-        class="rounded-md border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700"
-      >
+    <div v-else-if="!isEditing" :class="stack">
+      <div v-if="needsProfileCompletion" :class="notice">
         プロフィール情報に未入力があります。誕生日を含む必要項目を登録してください。
       </div>
-      <div class="flex-between">
-        <h3 class="text-lg font-bold text">プロフィール</h3>
-        <button type="button" class="btn-secondary px-3 py-1.5 text-sm" @click="startEditing">
+      <div :class="header">
+        <h3 :class="title">プロフィール</h3>
+        <button type="button" :class="editButton" @click="startEditing">
           {{ needsProfileCompletion ? "入力する" : "編集" }}
         </button>
       </div>
-      <div class="gap-3 text-subtext flex flex-col">
-        <div class="py-1 flex items-center justify-between">
-          <span class="text-subtext">誕生日</span>
-          <span class="font-medium text">{{ formatDateSlash(profile?.birthday) }}</span>
+      <div :class="[rows, fieldLabel]">
+        <div :class="row">
+          <span :class="fieldLabel">誕生日</span>
+          <span :class="fieldValue">{{ formatDateSlash(profile?.birthday) }}</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text-subtext">級段位</span>
-          <span class="font-medium text">{{ translateGrade(profile?.grade ?? "") || "-" }}</span>
+        <div :class="row">
+          <span :class="fieldLabel">級段位</span>
+          <span :class="fieldValue">{{ translateGrade(profile?.grade ?? "") || "-" }}</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text-subtext">取得日</span>
-          <span class="font-medium text">
+        <div :class="row">
+          <span :class="fieldLabel">取得日</span>
+          <span :class="fieldValue">
             {{ profile?.getGradeAt ? new Date(profile.getGradeAt).toLocaleDateString() : "-" }}
           </span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text-subtext">入部年</span>
-          <span class="font-medium text">{{ profile?.joinedAt || "-" }}</span>
+        <div :class="row">
+          <span :class="fieldLabel">入部年</span>
+          <span :class="fieldValue">{{ profile?.joinedAt || "-" }}</span>
         </div>
-        <div class="py-1 flex items-center justify-between">
-          <span class="text-subtext">学年</span>
-          <span class="font-medium text">{{ translateYear(profile?.year ?? "") || "-" }}</span>
+        <div :class="row">
+          <span :class="fieldLabel">学年</span>
+          <span :class="fieldValue">{{ translateYear(profile?.year ?? "") || "-" }}</span>
         </div>
       </div>
     </div>
@@ -91,28 +84,17 @@
             </template>
 
             <template v-if="message || !canSubmit" #feedback>
-              <p
-                v-if="message"
-                :class="['text-sm font-medium', isError ? 'text-red-500' : 'text-green-500']"
-              >
+              <p v-if="message" :class="[feedback, isError ? errorText : successText]">
                 {{ message }}
               </p>
-              <p v-if="!canSubmit" class="text-sm font-medium text-red-500">
-                入力内容を確認してください
-              </p>
+              <p v-if="!canSubmit" :class="[feedback, errorText]">入力内容を確認してください</p>
             </template>
 
             <template #secondary>
-              <button type="button" class="btn-secondary w-full" @click="cancelEdit">
-                キャンセル
-              </button>
+              <button type="button" :class="cancelButton" @click="cancelEdit">キャンセル</button>
             </template>
             <template #primary>
-              <button
-                type="submit"
-                class="btn-primary w-full"
-                :disabled="isSubmitting || !canSubmit"
-              >
+              <button type="submit" :class="saveButton" :disabled="isSubmitting || !canSubmit">
                 {{ isSubmitting ? "保存中..." : "保存" }}
               </button>
             </template>
@@ -138,6 +120,8 @@
     translateYear,
   } from "record-domain";
   import { computed, ref, watch } from "vue";
+  import { css } from "styled-system/css";
+  import { action } from "styled-system/recipes";
   import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 
   const profileFormSchema = AccountMetadata.omit("role");
@@ -149,7 +133,6 @@
   const message = ref("");
   const isError = ref(false);
 
-  // Query - Returns { profile: ... } to match server response shape
   const { data: profileData } = useQuery({
     queryKey: queryKeys.user.clerk.profile(),
     queryFn: async () => {
@@ -184,8 +167,7 @@
     };
   }
 
-  // Mutation
-  const { mutateAsync: updateProfile, isPending: isSubmitting } = useMutation({
+  const { mutate: updateProfile, isPending: isSubmitting } = useMutation({
     mutationFn: async (json: {
       grade: number;
       getGradeAt: `${number}-${number}-${number}` | null;
@@ -210,7 +192,6 @@
         if (validatedProfile instanceof ArkErrors) {
           if (import.meta.env.DEV) console.error("Invalid updated profile response");
         } else {
-          // Set cache with consistent { profile: ... } shape
           queryClient.setQueryData(queryKeys.user.clerk.profile(), {
             profile: validatedProfile,
             needsProfileCompletion: !isProfileComplete(validatedProfile),
@@ -233,21 +214,17 @@
       onChange: profileFormSchema,
       onSubmit: profileFormSchema,
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       message.value = "";
       isError.value = false;
 
-      try {
-        await updateProfile({
-          grade: value.grade ?? 0,
-          getGradeAt: (value.getGradeAt || null) as `${number}-${number}-${number}` | null,
-          joinedAt: value.joinedAt,
-          year: (value.year || "b1") as `b${number}` | `m${number}` | `d${number}`,
-          birthday: (value.birthday || null) as `${number}-${number}-${number}` | null,
-        });
-      } catch {
-        // handled in onError
-      }
+      updateProfile({
+        grade: value.grade ?? 0,
+        getGradeAt: (value.getGradeAt || null) as `${number}-${number}-${number}` | null,
+        joinedAt: value.joinedAt,
+        year: (value.year || "b1") as `b${number}` | `m${number}` | `d${number}`,
+        birthday: (value.birthday || null) as `${number}-${number}-${number}` | null,
+      });
     },
   });
   const formValues = form.useStore((state) => state.values);
@@ -257,7 +234,6 @@
   const setBirthday = (value: string) =>
     form.setFieldValue("birthday", value as ProfileFormData["birthday"]);
 
-  // Sync server data without replacing values the user is currently editing.
   watch(
     profile,
     (newProfile) => {
@@ -279,4 +255,42 @@
     message.value = "";
     isError.value = false;
   }
+
+  const container = css({ py: "2" });
+  const stack = css({ display: "flex", flexDirection: "column", gap: "4" });
+  const pulse = css({ animation: "pulse" });
+  const header = css({ display: "flex", alignItems: "center", justifyContent: "space-between" });
+  const title = css({ fontSize: "lg", lineHeight: "lg", fontWeight: "bold", color: "text" });
+  const skeletonButton = css({ h: "8", w: "12", borderRadius: "md" });
+  const rows = css({ gap: "3", display: "flex", flexDirection: "column" });
+  const row = css({
+    py: "1",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+  });
+  const fieldLabel = css({ color: "subtext" });
+  const fieldValue = css({ fontWeight: "medium", color: "text" });
+  const skeletonValue = css({ fontWeight: "medium", borderRadius: "md", color: "transparent" });
+  const notice = css({
+    borderRadius: "md",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "amber.500/30",
+    bg: "amber.500/10",
+    px: "4",
+    py: "3",
+    fontSize: "sm",
+    lineHeight: "sm",
+    color: "amber.700",
+  });
+  const editButton = [
+    action({ tone: "secondary" }),
+    css({ px: "3", py: "1.5", fontSize: "sm", lineHeight: "sm" }),
+  ];
+  const feedback = css({ fontSize: "sm", lineHeight: "sm", fontWeight: "medium" });
+  const errorText = css({ color: "red.500" });
+  const successText = css({ color: "green.500" });
+  const cancelButton = [action({ tone: "secondary" }), css({ w: "full" })];
+  const saveButton = [action({ tone: "primary" }), css({ w: "full" })];
 </script>

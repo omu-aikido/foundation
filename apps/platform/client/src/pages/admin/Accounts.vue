@@ -1,41 +1,41 @@
 <template>
   <AdminPageLayout>
-    <div class="gap-3 flex flex-col sm:flex-row">
-      <div class="gap-2 sm:w-auto sm:ml-auto flex w-full">
+    <div :class="toolbar">
+      <div :class="searchBox">
         <input
           v-model="searchQuery"
           type="text"
           placeholder="名前・メアドで検索..."
           aria-label="名前・メールアドレスで検索"
-          class="min-w-0 px-3 py-2 bg-base border-overlay0 rounded-md text text-base placeholder-subtext sm:w-72 focus:ring-blue-500 flex-1 border transition-shadow focus:ring-2 focus:outline-none"
+          :class="searchInput"
         />
       </div>
 
-      <div class="flex flex-row items-center gap-2">
-        <div class="bg-overlay1 rounded-lg p-1 flex w-fit">
+      <div :class="filterBar">
+        <div :class="statusFilters">
           <button
-            :class="['filter-btn', { 'filter-btn-active': statusFilter === 'all' }]"
+            :class="[filterButton, statusFilter === 'all' ? filterSelected : filterIdle]"
             @click="statusFilter = 'all'"
           >
             全員
           </button>
           <button
-            :class="['filter-btn', { 'filter-btn-active text-red-500': statusFilter === 'unmet' }]"
+            :class="[filterButton, statusFilter === 'unmet' ? filterSelectedUnmet : filterIdle]"
             @click="statusFilter = 'unmet'"
           >
             未達
           </button>
           <button
-            :class="['filter-btn', { 'filter-btn-active text-green-500': statusFilter === 'met' }]"
+            :class="[filterButton, statusFilter === 'met' ? filterSelectedMet : filterIdle]"
             @click="statusFilter = 'met'"
           >
             達成済
           </button>
         </div>
 
-        <div class="flex flex-col gap-1">
-          <label for="grade-filter" class="form-label">級段位</label>
-          <select id="grade-filter" v-model.number="gradeFilter" class="input-base w-fit">
+        <div :class="gradeField">
+          <label for="grade-filter" :class="formLabel">級段位</label>
+          <select id="grade-filter" v-model.number="gradeFilter" :class="gradeSelect">
             <option :value="ALL_GRADES">全級段位</option>
             <option v-for="option in gradeOptions" :key="option.grade" :value="option.grade">
               {{ option.name }}
@@ -45,40 +45,37 @@
       </div>
     </div>
 
-    <div v-if="loading" class="loading-container">
-      <div class="loading-spinner" />
-      <p class="text-sub">Loading...</p>
+    <div v-if="loading" :class="loadingContainer">
+      <div :class="loadingSpinner" />
+      <p :class="sub">Loading...</p>
     </div>
 
-    <div
-      v-else-if="error"
-      class="p-4 bg-red-500/10 text-red-500 rounded-md border-red-500/20 border"
-    >
+    <div v-else-if="error" :class="errorBox">
       <p>アカウント一覧を読み込めませんでした。検索語や絞り込み条件はそのままで再試行できます。</p>
-      <button type="button" class="btn-secondary mt-3" :disabled="isFetching" @click="refetch()">
+      <button type="button" :class="retryButton" :disabled="isFetching" @click="refetch()">
         {{ isFetching ? "再取得中..." : "再試行" }}
       </button>
     </div>
 
-    <div v-else class="w-full">
-      <div class="hidden md:block overflow-x-auto">
-        <table class="table-base">
-          <thead class="border-overlay0 border-b">
+    <div v-else :class="results">
+      <div :class="tableWrap">
+        <table :class="usersTable">
+          <thead :class="tableHead">
             <tr>
               <th
                 scope="col"
                 :aria-sort="getAriaSort('name')"
-                class="th-base hover:bg-overlay0 md:px-6 cursor-pointer transition-colors select-none"
+                :class="sortableHeadCell"
                 @click.self="toggleSort('name')"
               >
                 <button
                   type="button"
-                  class="flex w-full items-center rounded border-none bg-transparent p-0 text-left font-inherit text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :class="sortButton"
                   :aria-label="getSortAriaLabel('名前', 'name')"
                   @click="toggleSort('name')"
                 >
                   名前
-                  <span v-if="sortBy === 'name'" aria-hidden="true" class="ml-1">
+                  <span v-if="sortBy === 'name'" aria-hidden="true" :class="sortMark">
                     {{ sortOrder === "asc" ? "↑" : "↓" }}
                   </span>
                 </button>
@@ -86,17 +83,17 @@
               <th
                 scope="col"
                 :aria-sort="getAriaSort('role')"
-                class="th-base hover:bg-overlay0 md:px-6 cursor-pointer transition-colors select-none"
+                :class="sortableHeadCell"
                 @click.self="toggleSort('role')"
               >
                 <button
                   type="button"
-                  class="flex w-full items-center rounded border-none bg-transparent p-0 text-left font-inherit text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :class="sortButton"
                   :aria-label="getSortAriaLabel('役職', 'role')"
                   @click="toggleSort('role')"
                 >
                   役職
-                  <span v-if="sortBy === 'role'" aria-hidden="true" class="ml-1">
+                  <span v-if="sortBy === 'role'" aria-hidden="true" :class="sortMark">
                     {{ sortOrder === "asc" ? "↑" : "↓" }}
                   </span>
                 </button>
@@ -104,17 +101,17 @@
               <th
                 scope="col"
                 :aria-sort="getAriaSort('grade')"
-                class="th-base hover:bg-overlay0 md:px-6 cursor-pointer transition-colors select-none"
+                :class="sortableHeadCell"
                 @click.self="toggleSort('grade')"
               >
                 <button
                   type="button"
-                  class="flex w-full items-center rounded border-none bg-transparent p-0 text-left font-inherit text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :class="sortButton"
                   :aria-label="getSortAriaLabel('級段位', 'grade')"
                   @click="toggleSort('grade')"
                 >
                   級段位
-                  <span v-if="sortBy === 'grade'" aria-hidden="true" class="ml-1">
+                  <span v-if="sortBy === 'grade'" aria-hidden="true" :class="sortMark">
                     {{ sortOrder === "asc" ? "↑" : "↓" }}
                   </span>
                 </button>
@@ -122,128 +119,126 @@
               <th
                 scope="col"
                 :aria-sort="getAriaSort('year')"
-                class="th-base hover:bg-overlay0 md:px-6 cursor-pointer transition-colors select-none"
+                :class="sortableHeadCell"
                 @click.self="toggleSort('year')"
               >
                 <button
                   type="button"
-                  class="flex w-full items-center rounded border-none bg-transparent p-0 text-left font-inherit text-inherit cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :class="sortButton"
                   :aria-label="getSortAriaLabel('学年', 'year')"
                   @click="toggleSort('year')"
                 >
                   学年
-                  <span v-if="sortBy === 'year'" aria-hidden="true" class="ml-1">
+                  <span v-if="sortBy === 'year'" aria-hidden="true" :class="sortMark">
                     {{ sortOrder === "asc" ? "↑" : "↓" }}
                   </span>
                 </button>
               </th>
-              <th class="th-base md:px-6">級段位取得日</th>
-              <th class="th-base md:px-6">誕生日</th>
-              <th class="th-base md:px-6 text-center">稽古回数</th>
-              <th class="th-base md:px-6 text-center">必要回数</th>
-              <th class="th-base md:px-6 text-center">達成状態</th>
+              <th :class="headCell">級段位取得日</th>
+              <th :class="headCell">誕生日</th>
+              <th :class="headCellCentered">稽古回数</th>
+              <th :class="headCellCentered">必要回数</th>
+              <th :class="headCellCentered">達成状態</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="user in sortedUsers"
               :key="user.id"
-              class="border-overlay0 hover:bg-overlay0 cursor-pointer border-b transition-colors last:border-b-0"
+              :class="userRow"
               @click="openUser(user.id)"
             >
-              <td class="td-base md:px-6">
+              <td :class="bodyCell">
                 <RouterLink
                   :to="{ name: 'adminUserDetail', params: { userId: user.id } }"
                   :aria-label="getUserAriaLabel(user)"
-                  class="gap-2 rounded flex items-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  :class="userLink"
                   @click.stop
                 >
-                  <img :src="user.imageUrl" alt="" class="avatar-sm ml-1" />
-                  <span class="flex flex-col">
-                    <span class="font-medium text">{{ user.lastName }} {{ user.firstName }}</span>
-                    <small class="text-sub">{{ user.emailAddress }}</small>
+                  <img :src="user.imageUrl" alt="" :class="rowAvatar" />
+                  <span :class="userIdentity">
+                    <span :class="userName">{{ user.lastName }} {{ user.firstName }}</span>
+                    <small :class="sub">{{ user.emailAddress }}</small>
                   </span>
                 </RouterLink>
               </td>
-              <td class="td-base md:px-6 text-center">{{ user.profile.roleLabel }}</td>
-              <td class="td-base md:px-6 text-center">{{ user.profile.gradeLabel }}</td>
-              <td class="td-base md:px-6 text-center">{{ user.profile.yearLabel }}</td>
-              <td class="td-base md:px-6 text-center">
+              <td :class="bodyCellCentered">{{ user.profile.roleLabel }}</td>
+              <td :class="bodyCellCentered">{{ user.profile.gradeLabel }}</td>
+              <td :class="bodyCellCentered">{{ user.profile.yearLabel }}</td>
+              <td :class="bodyCellCentered">
                 {{ formatDateSlash(user.profile.getGradeAt) }}
               </td>
-              <td class="td-base md:px-6 text-center">
+              <td :class="bodyCellCentered">
                 {{ formatDateSlash(user.profile.birthday) }}
               </td>
-              <td class="td-base md:px-6 text-center">{{ user.profile.norm?.current ?? "-" }}</td>
-              <td class="td-base md:px-6 text-center">{{ user.profile.norm?.required ?? "-" }}</td>
-              <td class="td-base md:px-6 text-center">
+              <td :class="bodyCellCentered">{{ user.profile.norm?.current ?? "-" }}</td>
+              <td :class="bodyCellCentered">{{ user.profile.norm?.required ?? "-" }}</td>
+              <td :class="bodyCellCentered">
                 <template v-if="user.profile.norm">
                   {{ user.profile.norm.isMet ? "達成" : "未達成" }}
                 </template>
-                <span v-else class="text-sub">情報なし</span>
+                <span v-else :class="sub">情報なし</span>
               </td>
             </tr>
             <tr v-if="sortedUsers.length === 0">
-              <td colspan="9" class="p-12 text-subtext text-center">
-                ユーザーが見つかりませんでした
-              </td>
+              <td colspan="9" :class="emptyCell">ユーザーが見つかりませんでした</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div class="gap-3 md:hidden flex flex-col">
+      <div :class="cards">
         <button
           v-for="user in sortedUsers"
           :key="user.id"
           type="button"
-          class="card flex flex-col gap-4 text-left"
+          :class="userCard"
           @click="openUser(user.id)"
         >
-          <div class="gap-3 flex items-center">
-            <img :src="user.imageUrl" alt="" class="avatar-md" />
-            <div class="min-w-0 flex-1">
-              <div class="font-medium text">{{ user.lastName }} {{ user.firstName }}</div>
-              <div class="truncate text-sub">{{ user.emailAddress }}</div>
+          <div :class="cardHeader">
+            <img :src="user.imageUrl" alt="" :class="cardAvatar" />
+            <div :class="cardIdentity">
+              <div :class="userName">{{ user.lastName }} {{ user.firstName }}</div>
+              <div :class="email">{{ user.emailAddress }}</div>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3 text-sm">
+          <div :class="details">
             <div>
-              <div class="text-sub">学年</div>
-              <div class="text">{{ user.profile.yearLabel }}</div>
+              <div :class="sub">学年</div>
+              <div :class="detailValue">{{ user.profile.yearLabel }}</div>
             </div>
             <div>
-              <div class="text-sub">生年月日</div>
-              <div class="text">{{ formatDateSlash(user.profile.birthday) }}</div>
+              <div :class="sub">生年月日</div>
+              <div :class="detailValue">{{ formatDateSlash(user.profile.birthday) }}</div>
             </div>
             <div>
-              <div class="text-sub">役職</div>
-              <div class="text">{{ user.profile.roleLabel }}</div>
+              <div :class="sub">役職</div>
+              <div :class="detailValue">{{ user.profile.roleLabel }}</div>
             </div>
             <div>
-              <div class="text-sub">級段位</div>
-              <div class="text">{{ user.profile.gradeLabel }}</div>
+              <div :class="sub">級段位</div>
+              <div :class="detailValue">{{ user.profile.gradeLabel }}</div>
             </div>
             <div>
-              <div class="text-sub">取得日</div>
-              <div class="text">{{ formatDateSlash(user.profile.getGradeAt) }}</div>
+              <div :class="sub">取得日</div>
+              <div :class="detailValue">{{ formatDateSlash(user.profile.getGradeAt) }}</div>
             </div>
           </div>
 
           <NormSummary v-if="user.profile.norm" :norm="user.profile.norm" />
-          <div v-else class="rounded-md bg-overlay0 px-3 py-2 text-sm text-sub">情報なし</div>
+          <div v-else :class="noNorm">情報なし</div>
         </button>
       </div>
 
-      <div v-if="sortedUsers.length === 0" class="py-12 text-subtext text-center md:hidden">
-        ユーザーが見つかりませんでした
-      </div>
+      <div v-if="sortedUsers.length === 0" :class="emptyCards">ユーザーが見つかりませんでした</div>
     </div>
   </AdminPageLayout>
 </template>
 
 <script setup lang="ts">
+  import { css } from "styled-system/css";
+  import { action, avatar, cell, field, panel, spinner, table } from "styled-system/recipes";
   import AdminPageLayout from "@/components/admin/AdminPageLayout.vue";
   import hc from "@/lib/honoClient";
   import NormSummary from "@/components/admin/NormSummary.vue";
@@ -384,4 +379,173 @@
   const openUser = (userId: string) => {
     router.push(`/admin/users/${userId}`);
   };
+
+  const toolbar = css({ display: "flex", flexDirection: { base: "column", sm: "row" }, gap: "3" });
+  const searchBox = css({
+    display: "flex",
+    gap: "2",
+    w: { base: "full", sm: "auto" },
+    ml: { sm: "auto" },
+  });
+  const searchInput = css({
+    flex: "1",
+    minW: "0",
+    w: { sm: "72" },
+    px: "3",
+    py: "2",
+    color: "text",
+    bg: "base",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "overlay.0",
+    borderRadius: "md",
+    transitionProperty: "box-shadow",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+    _placeholder: { color: "subtext" },
+    _focus: { outlineStyle: "none", boxShadow: "focusRing" },
+  });
+  const filterBar = css({ display: "flex", flexDirection: "row", alignItems: "center", gap: "2" });
+  const statusFilters = css({
+    display: "flex",
+    w: "fit",
+    p: "1",
+    bg: "overlay.1",
+    borderRadius: "lg",
+  });
+  const filterButton = css({
+    px: "3",
+    py: "1.5",
+    fontSize: "sm",
+    lineHeight: "sm",
+    fontWeight: "medium",
+    borderStyle: "none",
+    borderRadius: "md",
+    cursor: "pointer",
+    transitionProperty: "all",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+    _hover: { color: "text" },
+  });
+  const filterIdle = css({ color: "subtext" });
+  const filterSelected = css({ color: "text", bg: "surface.1", boxShadow: "sm" });
+  const filterSelectedUnmet = css({ color: "red.500", bg: "surface.1", boxShadow: "sm" });
+  const filterSelectedMet = css({ color: "green.500", bg: "surface.1", boxShadow: "sm" });
+  const gradeField = css({ display: "flex", flexDirection: "column", gap: "1" });
+  const formLabel = css({ textStyle: "label", color: "subtext" });
+  const gradeSelect = [field(), css({ w: "fit" })];
+  const loadingContainer = css({
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    minH: "[12.5rem]",
+  });
+  const loadingSpinner = spinner();
+  const sub = css({ textStyle: "sub", color: "subtext" });
+  const errorBox = css({
+    p: "4",
+    color: "red.500",
+    bg: "red.500/10",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "red.500/20",
+    borderRadius: "md",
+  });
+  const retryButton = [action({ tone: "secondary" }), css({ mt: "3" })];
+  const results = css({ w: "full" });
+  const tableWrap = css({ display: { base: "none", md: "block" }, overflowX: "auto" });
+  const usersTable = table();
+  const tableHead = css({
+    borderBottomWidth: "1px",
+    borderBottomStyle: "solid",
+    borderColor: "overlay.0",
+  });
+  const sortableHeadCell = [
+    cell({ head: true }),
+    css({
+      px: { md: "6" },
+      cursor: "pointer",
+      userSelect: "none",
+      transitionProperty:
+        "color, background-color, border-color, text-decoration-color, fill, stroke",
+      transitionTimingFunction: "default",
+      transitionDuration: "fast",
+      _hover: { bg: "overlay.0" },
+    }),
+  ];
+  const sortButton = css({
+    display: "flex",
+    alignItems: "center",
+    w: "full",
+    p: "0",
+    fontFamily: "inherit",
+    color: "inherit",
+    textAlign: "left",
+    bg: "transparent",
+    borderStyle: "none",
+    borderRadius: "sm",
+    cursor: "pointer",
+    _focusVisible: { outlineStyle: "none", boxShadow: "focusRing" },
+  });
+  const sortMark = css({ ml: "1" });
+  const headCell = [cell({ head: true }), css({ px: { md: "6" } })];
+  const headCellCentered = [cell({ head: true }), css({ px: { md: "6" }, textAlign: "center" })];
+  const userRow = css({
+    cursor: "pointer",
+    borderBottomWidth: "1px",
+    borderBottomStyle: "solid",
+    borderColor: "overlay.0",
+    transitionProperty:
+      "color, background-color, border-color, text-decoration-color, fill, stroke",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+    _hover: { bg: "overlay.0" },
+    _last: { borderBottomWidth: "0" },
+  });
+  const bodyCell = [cell(), css({ px: { md: "6" } })];
+  const bodyCellCentered = [cell(), css({ px: { md: "6" }, textAlign: "center" })];
+  const userLink = css({
+    display: "flex",
+    alignItems: "center",
+    gap: "2",
+    textDecoration: "none",
+    borderRadius: "sm",
+    _focusVisible: { outlineStyle: "none", boxShadow: "focusRing" },
+  });
+  const rowAvatar = [avatar({ size: "sm" }), css({ ml: "1" })];
+  const userIdentity = css({ display: "flex", flexDirection: "column" });
+  const userName = css({ fontWeight: "medium", color: "text" });
+  const emptyCell = css({ p: "12", color: "subtext", textAlign: "center" });
+  const cards = css({ display: { base: "flex", md: "none" }, flexDirection: "column", gap: "3" });
+  const userCard = [
+    panel(),
+    css({ display: "flex", flexDirection: "column", gap: "4", textAlign: "left" }),
+  ];
+  const cardHeader = css({ display: "flex", alignItems: "center", gap: "3" });
+  const cardAvatar = avatar({ size: "md" });
+  const cardIdentity = css({ flex: "1", minW: "0" });
+  const email = css({ truncate: true, textStyle: "sub", color: "subtext" });
+  const details = css({
+    display: "grid",
+    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    gap: "3",
+    fontSize: "sm",
+    lineHeight: "sm",
+  });
+  const detailValue = css({ color: "text" });
+  const noNorm = css({
+    px: "3",
+    py: "2",
+    textStyle: "sub",
+    color: "subtext",
+    bg: "overlay.0",
+    borderRadius: "md",
+  });
+  const emptyCards = css({
+    display: { md: "none" },
+    py: "12",
+    color: "subtext",
+    textAlign: "center",
+  });
 </script>

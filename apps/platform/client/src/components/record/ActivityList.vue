@@ -1,9 +1,12 @@
 <script setup lang="ts">
+  import IconLucideChevronLeft from "~icons/lucide/chevron-left";
+  import IconLucideChevronRight from "~icons/lucide/chevron-right";
   import type { Activity } from "record-domain";
   import ActivityDayRow from "@/components/record/ActivityDayRow.vue";
   import { computed } from "vue";
   import { ja } from "date-fns/locale";
   import * as dateFns from "date-fns";
+  import { css } from "styled-system/css";
 
   interface Props {
     activities: readonly Activity[];
@@ -69,47 +72,89 @@
   const formatHeader = (date: Date) => {
     return dateFns.format(date, "yyyy年 M月", { locale: ja });
   };
+
+  const header = css({
+    top: "0",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    p: "3",
+    px: "4",
+    bg: "base",
+    position: "sticky",
+    zIndex: "20",
+  });
+  const monthButton = css({
+    p: "1",
+    color: "subtext",
+    cursor: "pointer",
+    borderRadius: "full",
+    borderStyle: "none",
+    bg: "transparent",
+    transitionProperty:
+      "color, background-color, border-color, text-decoration-color, fill, stroke",
+    transitionTimingFunction: "default",
+    transitionDuration: "fast",
+  });
+  const monthTitle = css({ fontSize: "lg", lineHeight: "lg", fontWeight: "bold", color: "text" });
+  const list = css({
+    p: "0",
+    display: "flex",
+    h: "full",
+    flex: "1",
+    flexDirection: "column",
+    overflow: "hidden",
+    overflowY: "auto",
+  });
+  const skeletonList = css({ p: "4", display: "flex", flexDirection: "column", gap: "4" });
+  const skeletonRow = css({ gap: "4", animation: "pulse", display: "flex", alignItems: "center" });
+  const skeletonDay = css({
+    w: "12",
+    h: "12",
+    borderRadius: "lg",
+    bg: "overlay.1",
+    flexShrink: "0",
+  });
+  const skeletonBar = css({ h: "4", borderRadius: "md", bg: "overlay.1", w: "1/3" });
+  const days = css({ display: "flex", flexDirection: "column" });
 </script>
 
 <template>
-  <div class="top-0 flex-between p-3 px-4 bg-base sticky z-20">
+  <div :class="header">
     <button
       type="button"
       aria-label="前の月"
-      class="p-1 text-subtext hover:bg-overlay11-active cursor-pointer rounded-full border-none bg-transparent transition-colors"
+      :class="monthButton"
       data-testid="prev-month-btn"
       @click="handlePrevMonth"
     >
-      <div class="i-lucide:chevron-left" />
+      <IconLucideChevronLeft />
     </button>
 
-    <h2 class="text-lg font-bold text" data-testid="month-header">
+    <h2 :class="monthTitle" data-testid="month-header">
       {{ formatHeader(currentMonth) }}
     </h2>
 
     <button
       type="button"
       aria-label="次の月"
-      class="p-1 text-subtext hover:bg-overlay11-active cursor-pointer rounded-full border-none bg-transparent transition-colors"
+      :class="monthButton"
       data-testid="next-month-btn"
       @click="handleNextMonth"
     >
-      <div class="i-lucide:chevron-right" />
+      <IconLucideChevronRight />
     </button>
   </div>
 
-  <div
-    class="p-0 flex h-full flex-1 flex-col overflow-hidden overflow-y-auto"
-    data-testid="activity-list"
-  >
-    <div v-if="loading && activities.length === 0" class="p-4 stack">
-      <div v-for="i in 28" :key="i" class="gap-4 animate-pulse flex items-center">
-        <div class="w-12 h-12 rounded-lg bg-overlay1 flex-shrink-0" />
-        <div class="h-4 rounded-md bg-overlay1 w-1/3" />
+  <div :class="list" data-testid="activity-list">
+    <div v-if="loading && activities.length === 0" :class="skeletonList">
+      <div v-for="i in 28" :key="i" :class="skeletonRow">
+        <div :class="skeletonDay" />
+        <div :class="skeletonBar" />
       </div>
     </div>
 
-    <div v-else class="flex flex-col">
+    <div v-else :class="days">
       <ActivityDayRow
         v-for="day in dayRows"
         :key="day.date.toISOString()"

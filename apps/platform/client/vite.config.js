@@ -1,7 +1,8 @@
 import { bundledLicenseListPlugin } from "vite-plugin-third-party-licenses";
 import { defineConfig } from "vite-plus";
 import { fileURLToPath } from "node:url";
-import UnoCSS from "unocss/vite";
+import pandacss from "@pandacss/dev/postcss";
+import Icons from "unplugin-icons/vite";
 import vue from "@vitejs/plugin-vue";
 import vueDevTools from "vite-plugin-vue-devtools";
 
@@ -10,16 +11,20 @@ import { releaseNotesPlugin } from "./releaseNotes.ts";
 export default defineConfig({
   plugins: [
     vue(),
-    UnoCSS(),
+    Icons({ compiler: "vue3", scale: 1.8, defaultClass: "icon" }),
     vueDevTools({
       launchEditor: "zed",
     }),
     bundledLicenseListPlugin(),
     releaseNotesPlugin(),
   ],
+  css: {
+    postcss: { plugins: [pandacss()] },
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "styled-system": fileURLToPath(new URL("./styled-system", import.meta.url)),
     },
   },
   build: {
