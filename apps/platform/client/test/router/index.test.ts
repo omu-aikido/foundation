@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { nextTick, shallowRef, triggerRef } from "vue";
 
 type RegisteredGuard = (...args: unknown[]) => unknown;
 let registeredGuard: RegisteredGuard | undefined;
@@ -12,61 +13,31 @@ await mock.module("vue-router", () => ({
   }),
 }));
 
-for (const specifier of ["@/pages/Home.vue", "@/pages/NotFound.vue"]) {
-  await mock.module(specifier, () => ({ default: {} }));
-}
+const pluginClerk = shallowRef<{ loaded: boolean; user: null } | null>(null);
+await mock.module("@clerk/vue", () => ({ useClerk: () => pluginClerk }));
 
 const { navigationGuard, waitForClerk } = await import("../../src/router/index");
 
 describe("Clerk router waiting", () => {
-  test("resolves when Clerk becomes loaded before the deadline", async () => {
-    let now = 0;
-    let checks = 0;
-    const clerk = { loaded: true, user: null };
+  test("resolves when the plugin reports Clerk as loaded", async () => {
+    const clerk = shallowRef<{ loaded: boolean; user: null } | null>(null);
+    const waiting = waitForClerk(clerk, 1_000);
 
-    const result = await waitForClerk(
-      () => {
-        checks += 1;
-        return checks < 3 ? undefined : clerk;
-      },
-      {
-        timeoutMs: 250,
-        intervalMs: 100,
-        now: () => now,
-        sleep: async (delayMs) => {
-          now += delayMs;
-        },
-      },
-    );
+    clerk.value = { loaded: false, user: null };
+    await nextTick();
+    clerk.value.loaded = true;
+    triggerRef(clerk);
 
-    expect(result).toBe(clerk);
-    expect(checks).toBe(3);
+    expect(await waiting).toBe(clerk.value);
   });
 
   test("rejects after a finite wait when Clerk never loads", async () => {
-    let now = 0;
-    const waits: number[] = [];
-
-    await waitForClerk(() => undefined, {
-      timeoutMs: 250,
-      intervalMs: 100,
-      now: () => now,
-      sleep: async (delayMs) => {
-        waits.push(delayMs);
-        now += delayMs;
-      },
-    }).then(
-      () => {
-        throw new Error("Expected Clerk waiting to reject");
-      },
-      (error: unknown) => {
-        expect(() => {
-          throw error;
-        }).toThrow("Clerk failed to load before the timeout");
-      },
+    const error = await waitForClerk(shallowRef(null), 10).then(
+      () => null,
+      (reason: unknown) => reason,
     );
-
-    expect(waits).toEqual([100, 100, 50]);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe("Clerk failed to load before the timeout");
   });
 });
 
@@ -85,17 +56,9 @@ describe("Clerk navigation guard", () => {
 
   test("applies the registered guard after Clerk loads", async () => {
     const guard = getRegisteredGuard();
-    const originalWindow = globalThis.window;
-    Object.defineProperty(globalThis, "window", {
-      configurable: true,
-      value: { Clerk: { loaded: true, user: null } },
-    });
+    pluginClerk.value = { loaded: true, user: null };
 
-    try {
-      expect(await guard(route({ requiresAuth: true }), from)).toEqual({ name: "signIn" });
-    } finally {
-      Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
-    }
+    expect(await guard(route({ requiresAuth: true }), from)).toEqual({ name: "signIn" });
   });
 
   test("fails closed for protected routes when Clerk fails", async () => {
