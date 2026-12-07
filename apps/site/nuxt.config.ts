@@ -144,9 +144,6 @@ export default defineNuxtConfig({
         launchEditor: "zed",
       }) as unknown as NuxtVitePlugin,
     ],
-    optimizeDeps: {
-      include: ["arktype"],
-    },
     build: {
       rolldownOptions: {
         // ゾーンの WAF は URL に `s3` を含むリクエストを 403 にする。base64 のハッシュは
