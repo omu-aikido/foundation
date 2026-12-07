@@ -7,7 +7,7 @@
     zIndex: "100",
     w: "full",
     backdropFilter: "auto",
-    backdropBlur: "3xl",
+    backdropBlur: "sm",
     _print: { display: "none" },
   });
   const bar = css({

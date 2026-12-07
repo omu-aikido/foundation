@@ -78,7 +78,6 @@ export default defineNuxtConfig({
         { rel: "sitemap", href: "/sitemap-index.xml" },
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
         { rel: "apple-touch-icon", href: "/apple-touch-icon-180x180.png" },
-        { rel: "preconnect", href: "https://challenges.cloudflare.com" },
       ],
     },
   },
@@ -179,7 +178,6 @@ export default defineNuxtConfig({
         subsets: ["japanese", "latin"],
         global: true,
       },
-      { name: "Fira Code", weights: [400] },
     ],
   },
 });
