@@ -35,16 +35,16 @@ describe("ensureAdmin", () => {
     getProfileMock.mockClear();
   });
 
-  test("allows a management user session", async () => {
+  test("allows a management user session and verifies the role with Clerk on reads", async () => {
     const response = await app.request("http://localhost/", {
       headers: { "x-token-type": "session_token" },
     });
 
     expect(response.status).toBe(200);
-    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ bypassSessionClaims: false });
+    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ bypassSessionClaims: true });
   });
 
-  test("re-reads the role from Clerk before a write", async () => {
+  test("verifies the role with Clerk on writes", async () => {
     const response = await app.request("http://localhost/", {
       method: "DELETE",
       headers: { "x-token-type": "session_token" },

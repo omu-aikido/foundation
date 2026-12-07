@@ -7,16 +7,13 @@ import { Role } from "record-domain";
 
 export type AdminEnv = { Bindings: Env; Variables: { adminRole: Role } };
 
-const readOnlyMethods = new Set(["GET", "HEAD", "OPTIONS"]);
-
 export const ensureAdmin = async (c: Context<AdminEnv>, next: Next): Promise<Response | void> => {
   const auth = getAuth(c, { acceptsToken: "session_token" });
   if (!auth.isAuthenticated || !auth.userId) {
     c.status(401);
     return c.json({ error: "Unauthorized" });
   }
-  const isWrite = !readOnlyMethods.has(c.req.method);
-  const profile = await getProfile(c, { bypassSessionClaims: isWrite });
+  const profile = await getProfile(c, { bypassSessionClaims: true });
   const role = profile?.role ? Role.fromString(profile.role) : null;
   if (!role || !role.isManagement()) {
     c.status(403);
