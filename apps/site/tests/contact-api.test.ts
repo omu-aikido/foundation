@@ -251,6 +251,18 @@ describe("POST /api/contact moderation and delivery", () => {
     expect(body).not.toContain("taro@example.com");
   });
 
+  it("AI が応答しなければタイムアウトで mask して配送する", async () => {
+    const env = fakeEnv({
+      AI: { run: mock().mockReturnValue(new Promise(() => {})) },
+    });
+    const response = await createContactApp({ fetch: externalFetch(), timeoutMs: 20 }).fetch(
+      contactRequest(),
+      env,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ masked: true, moderationDegraded: true });
+  });
+
   it("配送が両方失敗した場合だけ 502", async () => {
     const env = fakeEnv({
       CONTACT_MAILER: { send: mock().mockRejectedValue(new Error("mail")) },
