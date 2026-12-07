@@ -44,3 +44,20 @@ describe("maskRankingData", () => {
     expect(masked[1]?.isCurrentUser).toBe(true);
   });
 });
+
+describe("getCurrentUserRanking", () => {
+  test("skips the database when the top list holds every ranked user", async () => {
+    const { getCurrentUserRanking } = await import("../../src/app/user/ranking");
+    const c = {
+      get env(): never {
+        throw new Error("the database must not be queried");
+      },
+    } as unknown as Parameters<typeof getCurrentUserRanking>[0];
+
+    const ranking = await getCurrentUserRanking(c, "2024-01-01", "2024-12-31", "user_me", [
+      { userId: "user_1", totalPeriod: 6 },
+    ]);
+
+    expect(ranking).toBeNull();
+  });
+});
