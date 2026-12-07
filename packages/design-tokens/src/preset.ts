@@ -385,7 +385,6 @@ export const preset = definePreset({
           },
           none: { value: "0 0 rgb(0 0 0 / 0)" },
         },
-        // wind4 の blur-sm は 4px ではない。生成 CSS は blur(8px)。
         blurs: {
           sm: { value: "8px" },
         },

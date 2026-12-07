@@ -16,7 +16,7 @@ await mock.module("@clerk/hono", () => ({
   },
 }));
 
-const getProfileMock = mock(async (_c: unknown, _options?: { fresh?: boolean }) => ({
+const getProfileMock = mock(async (_c: unknown, _options?: { bypassSessionClaims?: boolean }) => ({
   role: "admin",
 }));
 await mock.module("../src/clerk/profile", () => ({
@@ -41,7 +41,7 @@ describe("ensureAdmin", () => {
     });
 
     expect(response.status).toBe(200);
-    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ fresh: false });
+    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ bypassSessionClaims: false });
   });
 
   test("re-reads the role from Clerk before a write", async () => {
@@ -51,7 +51,7 @@ describe("ensureAdmin", () => {
     });
 
     expect(response.status).toBe(200);
-    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ fresh: true });
+    expect(getProfileMock.mock.calls[0]?.[1]).toEqual({ bypassSessionClaims: true });
   });
 
   test("rejects a machine token before profile lookup", async () => {

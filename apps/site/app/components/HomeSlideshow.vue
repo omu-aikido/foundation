@@ -157,7 +157,6 @@
 </script>
 
 <template>
-  <!-- JS なしで配信する。表示中の写真はラジオボタンで選び、矢印は前後のラジオのラベル。 -->
   <div :class="frame" role="region" aria-roledescription="carousel" aria-label="写真">
     <div
       v-for="(image, index) in images"

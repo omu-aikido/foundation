@@ -228,7 +228,6 @@ export const getRankingData = async (
       },
     });
 
-    // A cache write must never delay or fail the ranking request.
     const write = cache.put(cacheKey, response).catch(() => {});
     try {
       c.executionCtx.waitUntil(write);
@@ -277,8 +276,8 @@ export const getCurrentUserRanking = async (
       : null;
   }
 
-  // Fewer than the top limit means every user with a record is already listed.
-  if (topRankingData.length < RANKING_TOP_LIMIT) return null;
+  const topListIsComplete = topRankingData.length < RANKING_TOP_LIMIT;
+  if (topListIsComplete) return null;
 
   const currentUserTotal = await getCurrentUserTotal(c, startDate, endDate, currentUserId);
   if (currentUserTotal.recordCount === 0) {

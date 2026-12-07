@@ -58,7 +58,7 @@
     </div>
 
     <div v-else :class="results">
-      <div v-if="isWide" :class="tableWrap">
+      <div v-if="showsTable" :class="tableWrap">
         <table :class="usersTable">
           <thead :class="tableHead">
             <tr>
@@ -243,7 +243,7 @@
         </button>
       </div>
 
-      <div v-if="!isWide && sortedUsers.length === 0" :class="emptyCards">
+      <div v-if="!showsTable && sortedUsers.length === 0" :class="emptyCards">
         ユーザーが見つかりませんでした
       </div>
     </div>
@@ -469,11 +469,10 @@
   });
   const retryButton = [action({ tone: "secondary" }), css({ mt: "3" })];
   const results = css({ w: "full" });
-  // テーブルとカードの両方を描画しない。md 以上（48rem）でテーブル。
   const wideQuery = window.matchMedia("(min-width: 48rem)");
-  const isWide = ref(wideQuery.matches);
+  const showsTable = ref(wideQuery.matches);
   const onWideChange = (event: MediaQueryListEvent) => {
-    isWide.value = event.matches;
+    showsTable.value = event.matches;
   };
   wideQuery.addEventListener("change", onWideChange);
   onUnmounted(() => wideQuery.removeEventListener("change", onWideChange));

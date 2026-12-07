@@ -130,7 +130,7 @@
 
   const queryClient = useQueryClient();
   const clerk = useClerk();
-  const refreshSessionToken = async () => {
+  const refreshProfileClaims = async () => {
     await clerk.value?.session?.getToken({ skipCache: true }).catch(() => null);
   };
 
@@ -185,9 +185,7 @@
       return res.json();
     },
     onSuccess: (responseData) => {
-      // サーバーはセッショントークンの metadata クレームからプロフィールを読む。
-      // トークンを更新してから、プロフィールに依存する稽古回数を取り直す。
-      void refreshSessionToken().then(() =>
+      void refreshProfileClaims().then(() =>
         queryClient.invalidateQueries({ queryKey: queryKeys.user.record.count(), exact: true }),
       );
 
@@ -200,7 +198,7 @@
         const validatedProfile = AccountMetadata(responseData.profile);
         if (validatedProfile instanceof ArkErrors) {
           if (import.meta.env.DEV) console.error("Invalid updated profile response");
-          void refreshSessionToken().then(() =>
+          void refreshProfileClaims().then(() =>
             queryClient.invalidateQueries({ queryKey: queryKeys.user.clerk.profile() }),
           );
         } else {

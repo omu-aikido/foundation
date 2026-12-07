@@ -134,7 +134,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
       if (limited) return limited;
 
       const reqData = c.req.valid("json");
-      const profile = await getProfile(c, { fresh: true });
+      const profile = await getProfile(c, { bypassSessionClaims: true });
 
       const newUserData = await patchProfile(c, {
         role: profile?.role ?? "member",

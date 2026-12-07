@@ -21,7 +21,6 @@
   type RankingResponse = InferResponseType<typeof hc.user.record.ranking.$get, 200>;
   type MenuResponse = InferResponseType<typeof hc.user.clerk.menu.$get, 200>;
   const RANKING_STALE_TIME_MS = 10_000;
-  // 先月のランキングとメニューはほぼ変わらない。記録の追加・削除時は invalidate される。
   const SETTLED_STALE_TIME_MS = 10 * 60_000;
   const { mutateAsync: addActivity } = useAddActivity();
   const activityLoading = ref(false);
