@@ -23,13 +23,43 @@ function parseFrontmatter(source: string) {
   return { metadata, markdown: (match?.[2] ?? source).trim() };
 }
 
+function webpSize(file: Buffer) {
+  const chunk = file.toString("latin1", 12, 16);
+  if (chunk === "VP8 ") {
+    return { width: file.readUInt16LE(26) & 0x3fff, height: file.readUInt16LE(28) & 0x3fff };
+  }
+  if (chunk === "VP8L") {
+    const bits = file.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === "VP8X") {
+    return { width: file.readUIntLE(24, 3) + 1, height: file.readUIntLE(27, 3) + 1 };
+  }
+  throw new Error(`unsupported WebP chunk: ${chunk}`);
+}
+
+async function sizeImages(html: string) {
+  const pattern = /<img src="(\/[^"]+\.webp)"/g;
+  const sources = [...html.matchAll(pattern)].map(([, src]) => src!);
+  const sizes = await Promise.all(
+    sources.map(async (src) => webpSize(await readFile(`public${src}`))),
+  );
+  let index = 0;
+  return html.replace(pattern, (tag) => {
+    const { width, height } = sizes[index++]!;
+    return `${tag} width="${width}" height="${height}" loading="lazy" decoding="async"`;
+  });
+}
+
 function renderMarkdown(markdown: string) {
-  return (marked.parse(markdown) as string)
-    .replace(
-      /<a href="(https?:\/\/[^"]+)">/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer" data-link="external">',
-    )
-    .replace(/<a href="(\/[^"]*)">/g, '<a href="$1" data-link="internal">');
+  return sizeImages(
+    (marked.parse(markdown) as string)
+      .replace(
+        /<a href="(https?:\/\/[^"]+)">/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" data-link="external">',
+      )
+      .replace(/<a href="(\/[^"]*)">/g, '<a href="$1" data-link="internal">'),
+  );
 }
 
 const pages = await Promise.all(
@@ -40,7 +70,7 @@ const pages = await Promise.all(
       title: parsed.metadata.title ?? "",
       description: parsed.metadata.description ?? "",
       markdown: parsed.markdown,
-      html: renderMarkdown(parsed.markdown),
+      html: await renderMarkdown(parsed.markdown),
     };
   }),
 );
