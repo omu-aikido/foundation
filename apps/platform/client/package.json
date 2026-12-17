@@ -11,33 +11,33 @@
     "postinstall": "panda codegen"
   },
   "dependencies": {
-    "@clerk/vue": "2.5.32",
-    "@iconify-json/lucide": "1.2.164",
+    "@clerk/vue": "2.5.36",
+    "@iconify-json/lucide": "1.2.167",
     "@tanstack/vue-form": "1.33.6",
-    "@tanstack/vue-query": "5.108.4",
-    "arktype": "3.0.2",
+    "@tanstack/vue-query": "5.108.7",
+    "arktype": "catalog:",
     "date-fns": "4.4.0",
     "design-tokens": "workspace:*",
-    "hono": "4.13.23",
+    "hono": "catalog:",
     "record-domain": "workspace:*",
-    "vue": "3.5.47",
-    "vue-router": "5.6.1"
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   },
   "devDependencies": {
-    "@pandacss/dev": "2.6.0",
-    "@pandacss/preset-base": "2.6.0",
-    "@tanstack/vue-query-devtools": "6.4.7",
-    "@types/bun": "1.4.5",
-    "@types/node": "26.6.11",
+    "@pandacss/dev": "catalog:",
+    "@pandacss/preset-base": "catalog:",
+    "@tanstack/vue-query-devtools": "6.4.10",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
     "@vitejs/plugin-vue": "6.1.1",
     "@vue/tsconfig": "0.9.1",
-    "tsrs": "7.1.0-beta.tsrs9",
-    "typescript": "7.0.2",
-    "unplugin-icons": "24.0.0",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-icons": "catalog:",
     "vite": "catalog:",
     "vite-plugin-third-party-licenses": "workspace:*",
-    "vite-plugin-vue-devtools": "8.2.1",
+    "vite-plugin-vue-devtools": "catalog:",
     "vite-plus": "catalog:",
-    "vize": "0.839.0"
+    "vize": "catalog:"
   }
 }
