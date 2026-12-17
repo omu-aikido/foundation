@@ -11,10 +11,10 @@
     "postinstall": "panda codegen"
   },
   "dependencies": {
-    "@clerk/vue": "2.5.32",
-    "@iconify-json/lucide": "1.2.164",
+    "@clerk/vue": "2.5.36",
+    "@iconify-json/lucide": "1.2.167",
     "@tanstack/vue-form": "1.33.6",
-    "@tanstack/vue-query": "5.108.4",
+    "@tanstack/vue-query": "5.108.7",
     "arktype": "catalog:",
     "date-fns": "4.4.0",
     "design-tokens": "workspace:*",
@@ -26,7 +26,7 @@
   "devDependencies": {
     "@pandacss/dev": "catalog:",
     "@pandacss/preset-base": "catalog:",
-    "@tanstack/vue-query-devtools": "6.4.7",
+    "@tanstack/vue-query-devtools": "6.4.10",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@vitejs/plugin-vue": "6.1.1",
