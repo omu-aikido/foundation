@@ -10,10 +10,10 @@
     "typecheck": "bun check -p tsconfig.json && bun check -p test/tsconfig.json"
   },
   "dependencies": {
-    "@pandacss/dev": "2.6.0"
+    "@pandacss/dev": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
+    "@types/bun": "catalog:",
     "culori": "4.0.2"
   }
 }

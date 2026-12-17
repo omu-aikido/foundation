@@ -16,10 +16,10 @@
     "format:check": "bun fmt --check"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
-    "cf": "1.0.0-rc.7",
+    "@types/bun": "catalog:",
+    "cf": "catalog:",
     "knip": "6.51.1",
-    "typescript": "7.0.2",
+    "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
@@ -35,8 +35,24 @@
   },
   "packageManager": "bun@1.4.5",
   "catalog": {
+    "@cloudflare/workers-types": "5.20261202.1",
+    "@pandacss/dev": "2.6.0",
+    "@pandacss/preset-base": "2.6.0",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.11",
+    "arktype": "3.0.2",
+    "cf": "1.0.0-rc.7",
+    "hono": "4.13.23",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "typescript": "7.0.2",
+    "unplugin-icons": "24.0.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "vite-plus": "1.9.0"
+    "vite-plugin-vue-devtools": "8.2.1",
+    "vite-plus": "1.9.0",
+    "vize": "0.839.0",
+    "vue": "3.5.47",
+    "vue-router": "5.6.1",
+    "wrangler": "4.171.0"
   },
   "patchedDependencies": {}
 }

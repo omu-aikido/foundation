@@ -10,9 +10,9 @@
     "typecheck": "bun check -p tsconfig.json && bun check -p test/tsconfig.json"
   },
   "dependencies": {
-    "arktype": "3.0.2"
+    "arktype": "catalog:"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5"
+    "@types/bun": "catalog:"
   }
 }
