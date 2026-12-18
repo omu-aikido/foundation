@@ -1,5 +1,4 @@
 import { activity } from "../../db/schema";
-import { arktypeValidator } from "@hono/arktype-validator";
 import { createClerkClient } from "@clerk/backend";
 import { dbClient } from "../../db/drizzle";
 import { getAuth } from "@clerk/hono";
@@ -15,6 +14,8 @@ import { type } from "arktype";
 import * as drizzleOrm from "drizzle-orm";
 import * as helpers from "./helpers";
 import type { AdminEnv } from "../../middleware/admin";
+import { schema } from "../../lib/handler";
+import { createFactory } from "hono/factory";
 
 import { getUsersNorm } from "./stats";
 
@@ -91,153 +92,167 @@ function normalizeOptionalDate(dateText: string | null | undefined) {
   return typeof dateText === "string" ? new Date(`${dateText}T00:00:00.000Z`) : null;
 }
 
+const { defineHandler } = createFactory<AdminEnv>();
+
+const userIdParam = schema(type({ userId: "string" }));
+
 // ============================================================
 // Routes
 // ============================================================
 
 const app = new Hono<AdminEnv>()
   // List all users (from accounts.ts)
-  .get("/", arktypeValidator("query", helpers.accountsQuerySchema), async (c) => {
-    const clerkClient = createClerkClient({
-      secretKey: c.env.CLERK_SECRET_KEY,
-    });
+  .get(
+    "/",
+    defineHandler({ query: schema(helpers.accountsQuerySchema) })(
+      async (c, { query: { query, limit } }) => {
+        const clerkClient = createClerkClient({
+          secretKey: c.env.CLERK_SECRET_KEY,
+        });
 
-    const { query, limit } = c.req.valid("query");
-    const userLimit = Number(limit ?? 20);
+        const userLimit = Number(limit ?? 20);
 
-    const clerkUsers = await clerkClient.users.getUserList({
-      limit: userLimit,
-      query: query ?? "",
-      orderBy: "created_at",
-    });
+        const clerkUsers = await clerkClient.users.getUserList({
+          limit: userLimit,
+          query: query ?? "",
+          orderBy: "created_at",
+        });
 
-    const norms = await getUsersNorm(c.env, clerkUsers.data);
-    const users = clerkUsers.data.map((clerkUser) => {
-      const user = helpers.toAdminUser(clerkUser);
-      const norm = norms.find((item) => item.userId === clerkUser.id);
-      if (!norm) return user;
-      return Object.assign({}, user, {
-        profile: Object.assign({}, user.profile, { norm }),
-      });
-    });
-    return c.json({ users, query: query ?? "" });
-  })
+        const norms = await getUsersNorm(c.env, clerkUsers.data);
+        const users = clerkUsers.data.map((clerkUser) => {
+          const user = helpers.toAdminUser(clerkUser);
+          const norm = norms.find((item) => item.userId === clerkUser.id);
+          if (!norm) return user;
+          return Object.assign({}, user, {
+            profile: Object.assign({}, user.profile, { norm }),
+          });
+        });
+        return c.json({ users, query: query ?? "" });
+      },
+    ),
+  )
 
   // Get single user details
-  .get("/:userId", arktypeValidator("query", helpers.userActivitiesQuerySchema), async (c) => {
-    const userId = c.req.param("userId");
-    const { page: rawPage, limit: rawLimit } = c.req.valid("query");
-    const page = positiveInteger(rawPage, 1);
-    const limit = Math.min(positiveInteger(rawLimit, 10), 100);
+  .get(
+    "/:userId",
+    defineHandler({ param: userIdParam, query: schema(helpers.userActivitiesQuerySchema) })(
+      async (c, { param: { userId }, query: { page: rawPage, limit: rawLimit } }) => {
+        const page = positiveInteger(rawPage, 1);
+        const limit = Math.min(positiveInteger(rawLimit, 10), 100);
 
-    const clerkClient = createClerkClient({
-      secretKey: c.env.CLERK_SECRET_KEY,
-    });
+        const clerkClient = createClerkClient({
+          secretKey: c.env.CLERK_SECRET_KEY,
+        });
 
-    try {
-      const [clerkUser, activities, totals] = await Promise.all([
-        clerkClient.users.getUser(userId),
-        getUserActivityPage(c.env, userId, page, limit),
-        getUserActivityTotals(c.env, userId),
-      ]);
-      const user = helpers.toAdminUser(clerkUser);
+        try {
+          const [clerkUser, activities, totals] = await Promise.all([
+            clerkClient.users.getUser(userId),
+            getUserActivityPage(c.env, userId, page, limit),
+            getUserActivityTotals(c.env, userId),
+          ]);
+          const user = helpers.toAdminUser(clerkUser);
 
-      const profileParse = helpers.publicMetadataProfileSchema(
-        helpers.coerceProfileMetadata(clerkUser.publicMetadata),
-      );
-      const profile =
-        profileParse instanceof type.errors ? null : { ...profileParse, id: clerkUser.id };
+          const profileParse = helpers.publicMetadataProfileSchema(
+            helpers.coerceProfileMetadata(clerkUser.publicMetadata),
+          );
+          const profile =
+            profileParse instanceof type.errors ? null : { ...profileParse, id: clerkUser.id };
 
-      const periodSince = await getUserPeriodSince(c.env, userId, resolvePromotionSince(profile));
-      const norm = buildPromotionProgressFromPracticeCount(
-        profile?.grade,
-        countPracticeDays(periodSince),
-      );
-      const totalActivitiesCount = totals.count;
-      const totalHours = totals.hours;
-      const totalDays = totals.days;
-      const trainCount = Math.floor(totalHours / 1.5);
-      const doneTrain = norm.current;
+          const periodSince = await getUserPeriodSince(
+            c.env,
+            userId,
+            resolvePromotionSince(profile),
+          );
+          const norm = buildPromotionProgressFromPracticeCount(
+            profile?.grade,
+            countPracticeDays(periodSince),
+          );
+          const totalActivitiesCount = totals.count;
+          const totalHours = totals.hours;
+          const totalDays = totals.days;
+          const trainCount = Math.floor(totalHours / 1.5);
+          const doneTrain = norm.current;
 
-      return c.json({
-        user: Object.assign({}, user, {
-          profile: Object.assign({}, user.profile, { norm }),
-        }),
-        profile,
-        activities,
-        trainCount,
-        doneTrain,
-        page,
-        totalActivitiesCount,
-        limit,
-        totalDays,
-        totalEntries: totalActivitiesCount,
-        totalHours,
-      });
-    } catch (e) {
-      const error = e instanceof Error ? e : new Error(String(e));
-      notify(c, error, { statusCode: 404, userId });
-      return c.json({ error: "User not found" }, 404);
-    }
-  })
+          return c.json({
+            user: Object.assign({}, user, {
+              profile: Object.assign({}, user.profile, { norm }),
+            }),
+            profile,
+            activities,
+            trainCount,
+            doneTrain,
+            page,
+            totalActivitiesCount,
+            limit,
+            totalDays,
+            totalEntries: totalActivitiesCount,
+            totalHours,
+          });
+        } catch (e) {
+          const error = e instanceof Error ? e : new Error(String(e));
+          notify(c, error, { statusCode: 404, userId });
+          return c.json({ error: "User not found" }, 404);
+        }
+      },
+    ),
+  )
 
   .patch(
     "/:userId/profile",
-    arktypeValidator("json", helpers.adminProfileUpdateSchema),
-    async (c) => {
-      const auth = getAuth(c);
-      if (!auth.isAuthenticated) return c.json({ error: "認証されていません" }, 401);
+    defineHandler({ param: userIdParam, json: schema(helpers.adminProfileUpdateSchema) })(
+      async (c, { param: { userId: targetUserId }, json: parsed }) => {
+        const auth = getAuth(c);
+        if (!auth.isAuthenticated) return c.json({ error: "認証されていません" }, 401);
 
-      const targetUserId = c.req.param("userId");
-      const parsed = c.req.valid("json");
-      const { year, grade, role, joinedAt, birthday } = parsed;
+        const { year, grade, role, joinedAt, birthday } = parsed;
 
-      const joinedAtError = validateAdminJoinedAt(joinedAt);
-      if (joinedAtError !== null) return c.json({ error: joinedAtError }, 400);
+        const joinedAtError = validateAdminJoinedAt(joinedAt);
+        if (joinedAtError !== null) return c.json({ error: joinedAtError }, 400);
 
-      const clerkClient = createClerkClient({
-        secretKey: c.env.CLERK_SECRET_KEY,
-      });
+        const clerkClient = createClerkClient({
+          secretKey: c.env.CLERK_SECRET_KEY,
+        });
 
-      const adminRole = c.get("adminRole");
-      const targetCurrentRole = await getTargetRole(clerkClient, targetUserId);
+        const adminRole = c.get("adminRole");
+        const targetCurrentRole = await getTargetRole(clerkClient, targetUserId);
 
-      if (Role.compare(adminRole.role, targetCurrentRole.role) > 0) {
-        return c.json({ error: "現在の権限より上書きできません" }, 403);
-      }
+        if (Role.compare(adminRole.role, targetCurrentRole.role) > 0) {
+          return c.json({ error: "現在の権限より上書きできません" }, 403);
+        }
 
-      const requestedRole = Role.fromString(role);
-      if (!requestedRole || Role.compare(adminRole.role, requestedRole.role) > 0) {
-        return c.json({ error: "権限が不足しています" }, 403);
-      }
+        const requestedRole = Role.fromString(role);
+        if (!requestedRole || Role.compare(adminRole.role, requestedRole.role) > 0) {
+          return c.json({ error: "権限が不足しています" }, 403);
+        }
 
-      const normalizedGetGradeAt = normalizeOptionalDate(parsed.getGradeAt);
-      if (normalizedGetGradeAt && Number.isNaN(normalizedGetGradeAt.getTime())) {
-        return c.json({ error: "級段位取得日の形式が正しくありません" }, 400);
-      }
+        const normalizedGetGradeAt = normalizeOptionalDate(parsed.getGradeAt);
+        if (normalizedGetGradeAt && Number.isNaN(normalizedGetGradeAt.getTime())) {
+          return c.json({ error: "級段位取得日の形式が正しくありません" }, 400);
+        }
 
-      const normalizedBirthday = normalizeOptionalDate(birthday);
-      if (normalizedBirthday && Number.isNaN(normalizedBirthday.getTime())) {
-        return c.json({ error: "誕生日の形式が正しくありません" }, 400);
-      }
+        const normalizedBirthday = normalizeOptionalDate(birthday);
+        if (normalizedBirthday && Number.isNaN(normalizedBirthday.getTime())) {
+          return c.json({ error: "誕生日の形式が正しくありません" }, 400);
+        }
 
-      const updatedMetadata = {
-        grade,
-        getGradeAt: normalizedGetGradeAt
-          ? helpers.formatDateToJSTString(normalizedGetGradeAt)
-          : null,
-        joinedAt,
-        year,
-        birthday: normalizedBirthday ? helpers.formatDateToJSTString(normalizedBirthday) : null,
-        role,
-      };
+        const updatedMetadata = {
+          grade,
+          getGradeAt: normalizedGetGradeAt
+            ? helpers.formatDateToJSTString(normalizedGetGradeAt)
+            : null,
+          joinedAt,
+          year,
+          birthday: normalizedBirthday ? helpers.formatDateToJSTString(normalizedBirthday) : null,
+          role,
+        };
 
-      await clerkClient.users.updateUserMetadata(targetUserId, {
-        publicMetadata: updatedMetadata,
-      });
+        await clerkClient.users.updateUserMetadata(targetUserId, {
+          publicMetadata: updatedMetadata,
+        });
 
-      return c.json({ success: true, updatedMetadata }, 200);
-    },
+        return c.json({ success: true, updatedMetadata }, 200);
+      },
+    ),
   )
 
   .delete("/:userId", async (c) => {

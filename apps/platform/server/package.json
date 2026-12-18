@@ -16,7 +16,6 @@
   "dependencies": {
     "@clerk/backend": "3.39.1",
     "@clerk/hono": "1.0.7",
-    "@hono/arktype-validator": "2.0.3",
     "@libsql/client": "0.18.0",
     "arktype": "catalog:",
     "drizzle-orm": "1.0.0-rc.5",

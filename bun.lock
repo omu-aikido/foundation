@@ -55,7 +55,6 @@
       "dependencies": {
         "@clerk/backend": "3.39.1",
         "@clerk/hono": "1.0.7",
-        "@hono/arktype-validator": "2.0.3",
         "@libsql/client": "0.18.0",
         "arktype": "catalog:",
         "drizzle-orm": "1.0.0-rc.5",
@@ -386,8 +385,6 @@
     "@floating-ui/dom": ["@floating-ui/dom@1.8.0", "", { "dependencies": { "@floating-ui/core": "^1.8.0", "@floating-ui/utils": "^0.2.12" } }, "sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
-
-    "@hono/arktype-validator": ["@hono/arktype-validator@2.0.3", "", { "peerDependencies": { "arktype": ">=2.0.0-dev", "hono": ">=3.0.0" } }, "sha512-LiJKVG7k90ARtmUIfv1FAwBNx/BqYxobJiss9xPuAS/JVopBC/mObM7uaez/iF8sTZLxb5eseCglgLvyld6+5A=="],
 
     "@humanwhocodes/config-array": ["@humanwhocodes/config-array@0.5.0", "", { "dependencies": { "@humanwhocodes/object-schema": "^1.2.0", "debug": "^4.1.1", "minimatch": "^3.0.4" } }, "sha512-FagtKFz74XrTl7y6HCzQpwDfXP0yhxe9lHLD1UZxjvZIcbyRz8zTFF/yYNfSfzU414eDwZ1SrO0Qvtyf+wFMQg=="],
 

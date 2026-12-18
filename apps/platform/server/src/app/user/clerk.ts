@@ -1,9 +1,9 @@
 import { ArkErrors } from "arktype";
 import { Hono } from "hono";
 
-import { arktypeValidator } from "@hono/arktype-validator";
 import { getAuth } from "@clerk/hono";
 
+import { defineHandler, schema } from "../../lib/handler";
 import { enforceUserRateLimit } from "../../middleware/rateLimit";
 import { notify } from "../../lib/observability";
 import { getProfile, getUser, patchProfile } from "../../clerk/profile";
@@ -33,13 +33,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
   })
   .patch(
     "/account",
-    arktypeValidator("form", updateAccountSchema, (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid account payload" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ form: schema(updateAccountSchema) })(async (c, { form: body }) => {
       const auth = getAuth(c);
       if (!auth.isAuthenticated) return c.json({ error: "Not Authenticated" }, 401);
 
@@ -49,8 +43,6 @@ export const clerk = new Hono<{ Bindings: Env }>() //
         "account-update",
       );
       if (limited) return limited;
-
-      const body = c.req.valid("form");
 
       const username = body.username;
       const firstName = body.firstName;
@@ -90,7 +82,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
         notify(c, err, { statusCode: 500 });
         return c.json({ error: "Failed to update account" }, 500);
       }
-    },
+    }),
   )
   .get("/profile", async (c) => {
     const auth = getAuth(c);
@@ -119,13 +111,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
   })
   .patch(
     "/profile",
-    arktypeValidator("json", AccountMetadata.omit("role"), (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid profile payload" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ json: schema(AccountMetadata.omit("role")) })(async (c, { json: reqData }) => {
       const limited = await enforceUserRateLimit(
         c,
         c.env.ACCOUNT_MUTATION_RATE_LIMIT,
@@ -133,7 +119,6 @@ export const clerk = new Hono<{ Bindings: Env }>() //
       );
       if (limited) return limited;
 
-      const reqData = c.req.valid("json");
       const profile = await getProfile(c, { bypassSessionClaims: true });
 
       const newUserData = await patchProfile(c, {
@@ -155,7 +140,7 @@ export const clerk = new Hono<{ Bindings: Env }>() //
         },
         200,
       );
-    },
+    }),
   )
   .get("/menu", async (c) => {
     const auth = getAuth(c);

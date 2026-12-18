@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 
-import { arktypeValidator } from "@hono/arktype-validator";
+import { defineHandler, schema } from "../../lib/handler";
 import { getAuth } from "@clerk/hono";
 
 import * as drizzleOrm from "drizzle-orm";
@@ -22,17 +22,10 @@ export const record = new Hono<{ Bindings: Env }>()
   // GET /api/user/record - 活動記録一覧取得
   .get(
     "/",
-    arktypeValidator("query", records.recordQuerySchema, (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid Query" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ query: schema(records.recordQuerySchema) })(async (c, { query }) => {
       const auth = getAuth(c);
       if (!auth.isAuthenticated) return c.json({ error: "Unauthorized" }, 401);
 
-      const query = c.req.valid("query");
       const userId = query.userId ?? auth.userId;
 
       if (userId !== auth.userId) {
@@ -53,19 +46,13 @@ export const record = new Hono<{ Bindings: Env }>()
         .orderBy(drizzleOrm.desc(activity.date));
 
       return c.json({ activities }, 200);
-    },
+    }),
   )
 
   // POST /api/user/record - 活動記録作成
   .post(
     "/",
-    arktypeValidator("json", records.createActivitySchema, (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid Activity Data" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ json: schema(records.createActivitySchema) })(async (c, { json: body }) => {
       const auth = getAuth(c);
       if (!auth.isAuthenticated) return c.json({ error: "Unauthorized" }, 401);
 
@@ -76,7 +63,6 @@ export const record = new Hono<{ Bindings: Env }>()
       );
       if (limited) return limited;
 
-      const body = c.req.valid("json");
       const db = dbClient(c.env);
       const now = new Date().toISOString();
 
@@ -92,19 +78,13 @@ export const record = new Hono<{ Bindings: Env }>()
       await invalidateRankingCacheForDates(c, [body.date]);
 
       return c.json({ success: true }, 201);
-    },
+    }),
   )
 
   // DELETE /api/user/record - 活動記録削除
   .delete(
     "/",
-    arktypeValidator("json", records.deleteActivitiesSchema, (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid Delete Request" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ json: schema(records.deleteActivitiesSchema) })(async (c, { json: body }) => {
       const auth = getAuth(c);
       if (!auth.isAuthenticated) return c.json({ error: "Unauthorized" }, 401);
 
@@ -115,7 +95,6 @@ export const record = new Hono<{ Bindings: Env }>()
       );
       if (limited) return limited;
 
-      const body = c.req.valid("json");
       const db = dbClient(c.env);
 
       const deletedActivities = await db
@@ -134,7 +113,7 @@ export const record = new Hono<{ Bindings: Env }>()
       );
 
       return c.json({ success: true }, 200);
-    },
+    }),
   )
 
   // GET /api/user/record/count - 稽古回数取得
@@ -170,17 +149,9 @@ export const record = new Hono<{ Bindings: Env }>()
   // GET /api/user/record/ranking - キャッシュ最適化されたランキング取得
   .get(
     "/ranking",
-    arktypeValidator("query", records.rankingQuerySchema, (result, c) => {
-      if (!result.success) {
-        return c.json({ error: "Invalid Query Parameters" }, 400);
-      }
-      return;
-    }),
-    async (c) => {
+    defineHandler({ query: schema(records.rankingQuerySchema) })(async (c, { query }) => {
       const auth = getAuth(c);
       if (!auth.isAuthenticated) return c.json({ error: "Unauthorized" }, 401);
-
-      const query = c.req.valid("query");
 
       // JST (UTC+9) で現在時刻を取得
       const utcNow = new Date();
@@ -221,5 +192,5 @@ export const record = new Hono<{ Bindings: Env }>()
         },
         200,
       );
-    },
+    }),
   );
